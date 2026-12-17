@@ -287,7 +287,7 @@ export default function SkDirectory({ announcements }: SkDirectoryProps) {
                         <span className="text-[10px] font-bold text-emerald-600">✓ Sah Puspresnas</span>
                       </div>
                       <p className="text-xs font-mono font-bold text-gray-800 truncate">
-                        {doc.skNumber}
+                        {doc.skNumber || (locale === "en" ? "Not recorded" : "Tidak tercantum")}
                       </p>
                     </div>
 

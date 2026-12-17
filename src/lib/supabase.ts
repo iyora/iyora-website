@@ -1,3 +1,4 @@
+import { susunSkPemenang } from "@/lib/skPemenang";
 import { createClient } from "@supabase/supabase-js";
 import { STATISTIK_CADANGAN, type StatistikSitus } from "@/data/statistik";
 import {
@@ -1401,7 +1402,7 @@ export async function fetchWinnerAnnouncements(): Promise<WinnerAnnouncementDoc[
   const dashboardUrl =
     process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://dashboard.iyora.or.id";
 
-  // 1. Ambil langsung dari Endpoint Public API v1 Dashboard (/api/public/v1/{AKRONIM}?sections=results,sk_pemenang,peserta)
+  // 1. Ambil langsung dari Endpoint Public API v1 Dashboard (/api/public/v1/{AKRONIM}?sections=results,sk_pemenang_seri,peserta)
   try {
     const iyoraSeri = await fetchDashboardV1IyoraSeries(dashboardUrl);
     if (iyoraSeri.length > 0) {
@@ -1414,7 +1415,7 @@ export async function fetchWinnerAnnouncements(): Promise<WinnerAnnouncementDoc[
 
           try {
             const res = await fetch(
-              `${dashboardUrl}/api/public/v1/${encodeURIComponent(code)}?sections=results,sk_pemenang,peserta`,
+              `${dashboardUrl}/api/public/v1/${encodeURIComponent(code)}?sections=results,sk_pemenang_seri,peserta`,
               {
                 headers: DASHBOARD_ORG_HEADERS,
                 cache: "no-store",
@@ -1425,99 +1426,19 @@ export async function fetchWinnerAnnouncements(): Promise<WinnerAnnouncementDoc[
             if (!res.ok) return [] as WinnerAnnouncementDoc[];
             const json = await res.json();
             const sections: any[] = json?.data?.sections || [];
-            const resSec = sections.find((sec) => sec.key === "results")?.isi;
-            const skSec: any[] = sections.find((sec) => sec.key === "sk_pemenang")?.isi || [];
-            const pesSec = sections.find((sec) => sec.key === "peserta")?.isi;
+            const isi = (key: string) => sections.find((sec) => sec.key === key)?.isi;
+            const hasil = isi("results");
 
-            const totalParticipants = Number(pesSec?.tim) || 0;
-            const totalMedals = Array.isArray(resSec?.results) ? resSec.results.length : 0;
-
-            const docs: WinnerAnnouncementDoc[] = [];
-            const seenUrls = new Set<string>();
-
-            const rawDocs: any[] = Array.isArray(resSec?.documents) ? resSec.documents : [];
-            const skDocs = rawDocs.filter((d) => d.type === "sk" || d.type === "winner_list");
-
-            // Prioritaskan dokumen bertipe "winner_list" dan "sk" dari results.documents
-            skDocs.forEach((d, idx) => {
-              const url = d.url || "#";
-              if (!url || url === "#" || seenUrls.has(url)) return;
-              seenUrls.add(url);
-
-              // Cari nomor SK & tanggal dari pasangan "sk" jika ada
-              const matchingSk = rawDocs.find(
-                (other) => other.type === "sk" && (other.url === url || other.sk_number)
-              );
-              const skNumber =
-                d.sk_number ||
-                matchingSk?.sk_number ||
-                skSec[0]?.nomor ||
-                `SK/${code}/${editionYear}`;
-              const publishDate =
-                d.date ||
-                matchingSk?.date ||
-                skSec[0]?.tanggal ||
-                resSec?.announced_at ||
-                `${editionYear}-08-28`;
-
-              const rawTitle = d.title || `SK Penetapan Pemenang Resmi ${code} ${editionYear}`;
-              const cleanTitle = rawTitle.includes("—")
-                ? rawTitle.split("—").slice(1).join("—").trim()
-                : rawTitle;
-
-              docs.push({
-                id: `v1-doc-${code}-${editionYear}-${idx}`,
-                competition: code,
-                competitionFullName: fullName,
-                title: cleanTitle,
-                title_en: cleanTitle,
-                edition: `Season ${editionYear}`,
-                publishDate: String(publishDate).substring(0, 10),
-                skNumber,
-                downloadUrl: url,
-                totalParticipants,
-                totalMedals,
-                badge: "Terbaru",
-                category,
-                mode: getAnnouncementMode({
-                  title: rawTitle,
-                  downloadUrl: url,
-                  category: d.category,
-                }),
-              });
+            return susunSkPemenang({
+              akronim: code,
+              nama: fullName,
+              kategori: category,
+              tahunAktif: editionYear,
+              seri: isi("sk_pemenang_seri"),
+              dokumenHasil: hasil?.documents,
+              jumlahTim: Number(isi("peserta")?.tim) || 0,
+              jumlahMedali: Array.isArray(hasil?.results) ? hasil.results.length : 0,
             });
-
-            // Tambahkan dari sk_pemenang jika URL-nya belum ada
-            if (Array.isArray(skSec)) {
-              skSec.forEach((sk, idx) => {
-                const url = sk.url || "#";
-                if (!url || url === "#" || seenUrls.has(url)) return;
-                seenUrls.add(url);
-
-                const title = sk.perihal || `SK Penetapan Pemenang Resmi ${code} ${editionYear}`;
-                docs.push({
-                  id: `v1-sk-${code}-${editionYear}-${idx}`,
-                  competition: code,
-                  competitionFullName: fullName,
-                  title,
-                  title_en: title,
-                  edition: `Season ${editionYear}`,
-                  publishDate: sk.tanggal ? String(sk.tanggal).substring(0, 10) : `${editionYear}-08-28`,
-                  skNumber: sk.nomor || `SK/${code}/${editionYear}`,
-                  downloadUrl: url,
-                  totalParticipants,
-                  totalMedals,
-                  badge: "Resmi",
-                  category,
-                  mode: getAnnouncementMode({
-                    title,
-                    downloadUrl: url,
-                  }),
-                });
-              });
-            }
-
-            return docs;
           } catch {
             return [] as WinnerAnnouncementDoc[];
           }
