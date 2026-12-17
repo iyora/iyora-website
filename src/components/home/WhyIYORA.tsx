@@ -10,6 +10,7 @@ interface Feature {
   descKey: "focus_desc" | "network_desc" | "trust_desc";
   accent: string;
   bg: string;
+  textClass: string;
 }
 
 const FEATURES: Feature[] = [
@@ -19,6 +20,7 @@ const FEATURES: Feature[] = [
     descKey: "focus_desc",
     accent: "#66449b",
     bg: "#66449b18",
+    textClass: "text-[#66449b]",
   },
   {
     icon: <Globe className="w-5 h-5 md:w-6 md:h-6" />,
@@ -26,6 +28,7 @@ const FEATURES: Feature[] = [
     descKey: "network_desc",
     accent: "#39bcbe",
     bg: "#39bcbe18",
+    textClass: "text-[#39bcbe]",
   },
   {
     icon: <ShieldCheck className="w-5 h-5 md:w-6 md:h-6" />,
@@ -33,6 +36,7 @@ const FEATURES: Feature[] = [
     descKey: "trust_desc",
     accent: "#fb9722",
     bg: "#fb972218",
+    textClass: "text-[#fb9722]",
   },
 ];
 
@@ -40,7 +44,7 @@ export default function WhyIYORA() {
   const t = useTranslations("why");
 
   return (
-    <section className="bg-white py-16 md:py-24 px-6">
+    <section className="bg-[#f8f7fc] py-16 md:py-24 px-6">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -76,10 +80,9 @@ export default function WhyIYORA() {
                 <div className="p-4 md:p-7 flex flex-col gap-3 md:gap-4 flex-1">
                   {/* Icon */}
                   <div
-                    className="w-10 h-10 md:w-13 md:h-13 rounded-xl md:rounded-2xl flex items-center justify-center flex-shrink-0"
+                    className={`w-10 h-10 md:w-13 md:h-13 rounded-xl md:rounded-2xl flex items-center justify-center flex-shrink-0 ${feature.textClass}`}
                     style={{
                       background: `linear-gradient(135deg, ${feature.bg}, ${feature.accent}25)`,
-                      color: feature.accent,
                     }}
                   >
                     {feature.icon}
@@ -87,8 +90,7 @@ export default function WhyIYORA() {
 
                   {/* Title */}
                   <h3
-                    className="text-[13px] md:text-xl font-extrabold leading-snug"
-                    style={{ color: feature.accent }}
+                    className={`text-[13px] md:text-xl font-extrabold leading-snug ${feature.textClass}`}
                   >
                     {t(feature.titleKey)}
                   </h3>

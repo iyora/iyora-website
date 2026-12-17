@@ -10,11 +10,13 @@ import type { WinnerItem, WinnerAnnouncementDoc } from "@/data/dummyWinners";
 interface WinnersExplorerProps {
   initialWinners: WinnerItem[];
   announcements?: WinnerAnnouncementDoc[];
+  eventBanners?: Record<string, string>;
 }
 
 function WinnersExplorerContent({
   initialWinners,
   announcements = [],
+  eventBanners = {},
 }: WinnersExplorerProps) {
   const searchParams = useSearchParams();
 
@@ -121,6 +123,7 @@ function WinnersExplorerContent({
         year={selectedYear}
         winners={initialWinners}
         announcements={announcements}
+        eventBanners={eventBanners}
         onSelectEvent={handleSelectEvent}
         onBackToYears={handleBackToYears}
       />

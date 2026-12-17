@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CalendarDays, Clock, MapPin, CheckCircle2, ArrowRight, Globe, BookOpen, Flame, Award } from "lucide-react";
+import { X, CalendarDays, Clock, MapPin, CheckCircle2, ArrowRight, Globe, Flame, Award } from "lucide-react";
 import type { AcaraPopup, TitikTimeline } from "@/lib/popupTimeline";
 
 /**
@@ -47,13 +47,8 @@ export default function EventPopup({ acara = [] }: { acara?: AcaraPopup[] }) {
   const ev = acara[aktif] ?? acara[0];
 
   useEffect(() => {
-    if (!acara.length || !isHomepage) {
-      setIsOpen(false);
-      return;
-    }
-    const timer = setTimeout(() => setIsOpen(true), 600);
-    return () => clearTimeout(timer);
-  }, [pathname, isHomepage, acara.length]);
+    setIsOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -99,7 +94,6 @@ export default function EventPopup({ acara = [] }: { acara?: AcaraPopup[] }) {
     berikut: isEn ? "Next" : "Berikutnya",
     daftar: isEn ? "Register now" : "Daftar sekarang",
     situs: isEn ? "Website" : "Situs resmi",
-    panduan: isEn ? "Guidebook" : "Buku panduan",
     tutupPopup: isEn ? "Close" : "Tutup",
   };
 
@@ -183,9 +177,8 @@ export default function EventPopup({ acara = [] }: { acara?: AcaraPopup[] }) {
                         role="tab"
                         aria-selected={i === aktif}
                         onClick={() => pilihAcara(i)}
-                        className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-bold transition cursor-pointer ${
-                          i === aktif ? "bg-white text-primary shadow" : "bg-white/15 text-white hover:bg-white/25"
-                        }`}
+                        className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-bold transition cursor-pointer ${i === aktif ? "bg-white text-primary shadow" : "bg-white/15 text-white hover:bg-white/25"
+                          }`}
                       >
                         {a.akronim} {a.tahun}
                       </button>
@@ -202,9 +195,10 @@ export default function EventPopup({ acara = [] }: { acara?: AcaraPopup[] }) {
                       key={v}
                       onClick={() => setTampilan(v)}
                       aria-pressed={tampilan === v}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                        tampilan === v ? "bg-white text-primary shadow-sm ring-1 ring-purple-100" : "text-gray-500 hover:text-primary"
-                      }`}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${tampilan === v
+                          ? "bg-white text-primary shadow-sm ring-1 ring-purple-100"
+                          : "text-gray-500 hover:text-primary"
+                        }`}
                     >
                       {label[v]}
                     </button>
@@ -222,10 +216,9 @@ export default function EventPopup({ acara = [] }: { acara?: AcaraPopup[] }) {
                     <li key={i} className="relative flex gap-4 pb-4 last:pb-0">
                       {i < daftar.length - 1 && <span className="absolute left-[1.6rem] top-14 bottom-0 w-px bg-purple-100" aria-hidden />}
                       <div
-                        className={`flex h-14 w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-xl border text-center ${
-                          berikut ? "border-primary bg-primary text-white shadow-md shadow-primary/25"
+                        className={`flex h-14 w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-xl border text-center ${berikut ? "border-primary bg-primary text-white shadow-md shadow-primary/25"
                             : lewat ? "border-gray-100 bg-gray-50 text-gray-400" : "border-purple-100 bg-purple-50 text-primary"
-                        }`}
+                          }`}
                       >
                         <span className="text-lg font-extrabold leading-none">{fmt(k.tanggal, { day: "numeric" })}</span>
                         <span className="mt-0.5 text-[10px] font-bold uppercase">{fmt(k.tanggal, { month: "short" })}</span>
@@ -259,12 +252,6 @@ export default function EventPopup({ acara = [] }: { acara?: AcaraPopup[] }) {
                   <a href={ev.situs} target="_blank" rel="noopener noreferrer"
                     className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-teal-500 hover:text-teal-700">
                     <Globe size={15} />{label.situs}
-                  </a>
-                )}
-                {ev.guidebook && (
-                  <a href={ev.guidebook} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-primary hover:text-primary">
-                    <BookOpen size={15} />{label.panduan}
                   </a>
                 )}
               </div>

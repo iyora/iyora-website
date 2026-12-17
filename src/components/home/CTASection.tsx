@@ -10,7 +10,7 @@ export default function CTASection() {
   const locale = useLocale();
 
   return (
-    <section className="gradient-cta py-24 px-6 overflow-hidden relative">
+    <section className="gradient-cta pt-24 pb-32 sm:pb-40 md:pb-44 px-6 overflow-hidden relative">
       {/* Decorative blobs */}
       <div
         className="absolute -top-20 -right-20 w-72 h-72 rounded-full opacity-10"

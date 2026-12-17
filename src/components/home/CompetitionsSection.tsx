@@ -268,7 +268,7 @@ export default function CompetitionsSection({ competitions }: Props) {
   }
 
   return (
-    <section className="bg-gray-50 py-16 md:py-24 px-6">
+    <section className="bg-[#f4fbfb] py-16 md:py-24 px-6">
       <div className="max-w-7xl mx-auto">
         {/* Heading */}
         <motion.div
@@ -342,12 +342,11 @@ export default function CompetitionsSection({ competitions }: Props) {
                 <div className="text-center mt-6">
                   <button
                     onClick={() => setShowAll((v) => !v)}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold border-2 transition-all duration-200"
-                    style={{
-                      borderColor: "#66449b",
-                      color: showAll ? "#fff" : "#66449b",
-                      backgroundColor: showAll ? "#66449b" : "transparent",
-                    }}
+                    className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold border-2 transition-all duration-200 border-[#66449b] ${
+                      showAll
+                        ? "bg-[#66449b] text-white"
+                        : "bg-transparent text-[#66449b] hover:bg-[#66449b]/10"
+                    }`}
                   >
                     {showAll ? t("show_less") : `${t("show_more")} (${hiddenCount})`}
                   </button>

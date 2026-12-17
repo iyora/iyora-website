@@ -9,7 +9,7 @@ interface StatItem {
   value: number;
   suffix: string;
   labelKey: "olympiads" | "countries" | "students" | "medals";
-  color: string;
+  colorClass: string;
 }
 
 interface StatsSectionProps {
@@ -23,21 +23,21 @@ interface StatsSectionProps {
  */
 function getStats(s: StatistikSitus): StatItem[] {
   return [
-    { value: s.disciplines, suffix: "", labelKey: "olympiads", color: "#66449b" },
-    { value: s.countries,   suffix: "", labelKey: "countries", color: "#39bcbe" },
-    { value: s.students,    suffix: "", labelKey: "students",  color: "#fb9722" },
-    { value: s.medals,      suffix: "", labelKey: "medals",    color: "#66449b" },
+    { value: s.disciplines, suffix: "", labelKey: "olympiads", colorClass: "text-[#66449b]" },
+    { value: s.countries,   suffix: "", labelKey: "countries", colorClass: "text-[#39bcbe]" },
+    { value: s.students,    suffix: "", labelKey: "students",  colorClass: "text-[#fb9722]" },
+    { value: s.medals,      suffix: "", labelKey: "medals",    colorClass: "text-[#66449b]" },
   ];
 }
 
 function CountUp({
   target,
   suffix,
-  color,
+  colorClass,
 }: {
   target: number;
   suffix: string;
-  color: string;
+  colorClass: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
@@ -61,8 +61,7 @@ function CountUp({
   return (
     <span
       ref={ref}
-      className="text-5xl md:text-6xl font-extrabold tabular-nums"
-      style={{ color }}
+      className={`text-5xl md:text-6xl font-extrabold tabular-nums ${colorClass}`}
     >
       <motion.span>{rounded}</motion.span>
       {suffix}
@@ -75,7 +74,7 @@ export default function StatsSection({ stats: angka }: StatsSectionProps) {
   const stats = getStats(angka);
 
   return (
-    <section className="bg-gray-50 py-24 px-6">
+    <section className="bg-[#f8f7fc] py-24 px-6">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -99,7 +98,7 @@ export default function StatsSection({ stats: angka }: StatsSectionProps) {
               transition={{ duration: 0.5, delay: i * 0.1 }}
               className="bg-white rounded-2xl p-8 text-center shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
             >
-              <CountUp target={stat.value} suffix={stat.suffix} color={stat.color} />
+              <CountUp target={stat.value} suffix={stat.suffix} colorClass={stat.colorClass} />
               <p className="mt-3 text-sm font-medium text-gray-500 leading-snug">
                 {t(stat.labelKey)}
               </p>

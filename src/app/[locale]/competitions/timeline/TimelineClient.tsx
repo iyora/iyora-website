@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, Fragment } from "react";
+import { useState, useMemo, useEffect, useRef, Fragment } from "react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,7 +9,6 @@ import {
   Clock,
   CheckCircle2,
   Sparkles,
-  BookOpen,
   Search,
   ArrowRight,
   Globe,
@@ -17,6 +16,9 @@ import {
   Eye,
   X,
   MapPin,
+  ChevronDown,
+  SlidersHorizontal,
+  Check,
 } from "lucide-react";
 import type { CompetitionData } from "@/lib/supabase";
 import { getValidEventRegistrationUrl } from "@/lib/supabase";
@@ -55,7 +57,7 @@ function getIcon(category: string | null) {
 }
 
 type LevelFilterKey = "all" | "national" | "international";
-type StatusFilterKey = "open" | "coming_soon" | "ongoing" | "closed";
+type StatusFilterKey = "all" | "open" | "coming_soon" | "ongoing" | "closed";
 
 /*
  * "Berlangsung" (2026-11-23, permintaan pengguna): pendaftaran sudah ditutup
@@ -108,14 +110,27 @@ function formatShortDate(dateStr: string | null | undefined, locale: string): st
   });
 }
 
-function getDaysRemaining(closeAt: string | null | undefined): number | null {
-  if (!closeAt) return null;
-  const closeDate = new Date(closeAt);
-  if (isNaN(closeDate.getTime())) return null;
-  if (closeAt.length <= 10) closeDate.setHours(23, 59, 59, 999);
-  const diffMs = closeDate.getTime() - Date.now();
-  const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-  return days >= 0 ? days : null;
+function getCountdownText(
+  closeAt: string | null | undefined,
+  nowMs: number | null,
+  isId: boolean
+): string | null {
+  if (!closeAt || nowMs === null) return null;
+  const parsed = closeAt.length <= 10 ? new Date(`${closeAt}T23:59:59+07:00`) : new Date(closeAt);
+  if (isNaN(parsed.getTime())) return null;
+  const diffMs = parsed.getTime() - nowMs;
+  if (diffMs <= 0) return null;
+
+  const totalSec = Math.floor(diffMs / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  return days > 0
+    ? `${days}${isId ? "h" : "d"} ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+    : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 }
 
 function rapiJudul(s: string, akronim?: string): string {
@@ -155,8 +170,36 @@ export default function TimelineClient({ competitions }: Props) {
   const [activeStatus, setActiveStatus] = useState<StatusFilterKey>("open");
   const [activeLevel, setActiveLevel] = useState<LevelFilterKey>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const [previewComp, setPreviewComp] = useState<CompetitionData | null>(null);
   const [previewTab, setPreviewTab] = useState<"all" | "online" | "offline">("all");
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
+        setFilterOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFilterOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [filterOpen]);
 
   useEffect(() => {
     if (!previewComp) return;
@@ -183,11 +226,20 @@ export default function TimelineClient({ competitions }: Props) {
   }, [competitions]);
 
   const statusFilters: { key: StatusFilterKey; label: string; count: number }[] = [
+    { key: "all", label: isId ? "Semua Olimpiade" : "All Olympiads", count: counts.all },
     { key: "open", label: isId ? "Pendaftaran Dibuka" : "Open Register", count: counts.open },
     { key: "coming_soon", label: isId ? "Segera Dibuka" : "Coming Soon", count: counts.coming_soon },
     { key: "ongoing", label: isId ? "Sedang Berlangsung" : "Ongoing", count: counts.ongoing },
     { key: "closed", label: isId ? "Selesai / Ditutup" : "Closed", count: counts.closed },
   ];
+
+  const pilihStatusDariKartu = (status: StatusFilterKey) => {
+    setActiveStatus(status);
+    setFilterOpen(false);
+    requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   const levelFilters: { key: LevelFilterKey; label: string }[] = [
     { key: "all", label: t("filter_all") },
@@ -204,7 +256,7 @@ export default function TimelineClient({ competitions }: Props) {
         (activeLevel === "international"
           ? c.level === "international" || c.level === "world"
           : c.level === activeLevel);
-      const matchStatus = statusTampil(c) === activeStatus;
+      const matchStatus = activeStatus === "all" || statusTampil(c) === activeStatus;
       const matchSearch =
         !q ||
         c.shortName.toLowerCase().includes(q) ||
@@ -254,7 +306,14 @@ export default function TimelineClient({ competitions }: Props) {
     <div className="space-y-10">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-primary/15 shadow-sm flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => pilihStatusDariKartu("all")}
+          aria-pressed={activeStatus === "all"}
+          className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 text-left cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+            activeStatus === "all" ? "border-primary ring-2 ring-primary/25 shadow-md" : "border-primary/15"
+          }`}
+        >
           <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <Calendar size={22} />
           </div>
@@ -264,9 +323,16 @@ export default function TimelineClient({ competitions }: Props) {
               {isId ? "Total Olimpiade" : "Total Olympiads"}
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="bg-teal/5 rounded-2xl p-5 border border-teal/25 shadow-sm flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => pilihStatusDariKartu("open")}
+          aria-pressed={activeStatus === "open"}
+          className={`bg-teal/5 rounded-2xl p-5 border shadow-sm flex items-center gap-4 text-left cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+            activeStatus === "open" ? "border-teal ring-2 ring-teal/30 shadow-md" : "border-teal/25"
+          }`}
+        >
           <div className="w-12 h-12 rounded-xl bg-teal text-white flex items-center justify-center shrink-0 shadow-sm shadow-teal/30">
             <Sparkles size={22} />
           </div>
@@ -276,9 +342,16 @@ export default function TimelineClient({ competitions }: Props) {
               {isId ? "Pendaftaran Dibuka" : "Open Registration"}
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="bg-primary/5 rounded-2xl p-5 border border-primary/20 shadow-sm flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => pilihStatusDariKartu("coming_soon")}
+          aria-pressed={activeStatus === "coming_soon"}
+          className={`bg-primary/5 rounded-2xl p-5 border shadow-sm flex items-center gap-4 text-left cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+            activeStatus === "coming_soon" ? "border-primary ring-2 ring-primary/25 shadow-md" : "border-primary/20"
+          }`}
+        >
           <div className="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/30">
             <Clock size={22} />
           </div>
@@ -288,9 +361,16 @@ export default function TimelineClient({ competitions }: Props) {
               {isId ? "Segera Dibuka" : "Coming Soon"}
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="bg-amber-50 rounded-2xl p-5 border border-amber-200 shadow-sm flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => pilihStatusDariKartu("ongoing")}
+          aria-pressed={activeStatus === "ongoing"}
+          className={`bg-amber-50 rounded-2xl p-5 border shadow-sm flex items-center gap-4 text-left cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+            activeStatus === "ongoing" ? "border-amber-400 ring-2 ring-amber-400/35 shadow-md" : "border-amber-200"
+          }`}
+        >
           <div className="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/30">
             <Award size={22} />
           </div>
@@ -300,9 +380,16 @@ export default function TimelineClient({ competitions }: Props) {
               {isId ? "Sedang Berlangsung" : "Ongoing"}
             </div>
           </div>
-        </div>
+        </button>
 
-        <div className="bg-gray-50 rounded-2xl p-5 border border-gray-200/80 shadow-sm flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => pilihStatusDariKartu("closed")}
+          aria-pressed={activeStatus === "closed"}
+          className={`bg-gray-50 rounded-2xl p-5 border shadow-sm flex items-center gap-4 text-left cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+            activeStatus === "closed" ? "border-gray-400 ring-2 ring-gray-400/30 shadow-md" : "border-gray-200/80"
+          }`}
+        >
           <div className="w-12 h-12 rounded-xl bg-gray-500 text-white flex items-center justify-center shrink-0">
             <CheckCircle2 size={22} />
           </div>
@@ -312,96 +399,150 @@ export default function TimelineClient({ competitions }: Props) {
               {isId ? "Telah Selesai" : "Completed"}
             </div>
           </div>
-        </div>
+        </button>
       </div>
 
-      {/* Filters & Search Bar */}
-      <div className="bg-white rounded-3xl border border-primary/15 shadow-sm p-5 md:p-6 space-y-4">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          {/* Status Filter Bar */}
-          <div className="flex flex-wrap items-center gap-2 p-1.5 bg-gray-100/80 rounded-2xl border border-gray-200/80">
-            {statusFilters.map(({ key, label, count }) => {
-              const isActive = activeStatus === key;
-              return (
-                <button
-                  key={key}
-                  onClick={() => setActiveStatus(key)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? key === "open"
-                        ? "gradient-hero text-white shadow-md shadow-primary/20"
-                        : key === "coming_soon"
-                          ? "bg-primary text-white shadow-md shadow-primary/20"
-                          : key === "ongoing"
-                            ? "bg-amber-500 text-white shadow-md shadow-amber-500/20"
-                            : "bg-gray-600 text-white shadow-md shadow-gray-600/20"
-                      : "text-gray-600 hover:text-primary hover:bg-white/80"
-                  }`}
-                >
-                  {key === "open" && (
-                    <span
-                      className={`w-2 h-2 rounded-full animate-pulse ${
-                        isActive ? "bg-white" : "bg-teal"
-                      }`}
-                    />
-                  )}
-                  {key === "coming_soon" && (
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        isActive ? "bg-amber-300" : "bg-accent"
-                      }`}
-                    />
-                  )}
-                  {key === "ongoing" && (
-                    <span className={`w-2 h-2 rounded-full ${isActive ? "bg-white" : "bg-amber-500"}`} />
-                  )}
-                  {key === "closed" && <span className="w-2 h-2 rounded-full bg-gray-400" />}
-                  <span>{label}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                      isActive ? "bg-white/25 text-white" : "bg-gray-200 text-gray-700"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+      {/* Combined Dropdown Filter & Search Bar */}
+      <div ref={resultsRef} className="bg-white rounded-3xl border border-primary/15 shadow-sm p-4 md:p-5 space-y-3 scroll-mt-24">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Single Combined Filter Dropdown */}
+          <div ref={filterRef} className="relative sm:w-auto sm:min-w-[290px]">
+            <button
+              type="button"
+              onClick={() => setFilterOpen((v) => !v)}
+              aria-expanded={filterOpen}
+              aria-haspopup="true"
+              className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                filterOpen
+                  ? "border-primary bg-primary/5 text-primary ring-2 ring-primary/15"
+                  : "border-gray-200 bg-gray-50/70 text-gray-800 hover:border-primary/50"
+              }`}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <SlidersHorizontal size={15} className="shrink-0 text-primary" />
+                <span className="truncate">
+                  {statusFilters.find((s) => s.key === activeStatus)?.label}
+                  {" · "}
+                  {levelFilters.find((l) => l.key === activeLevel)?.label}
+                </span>
+              </span>
+              <ChevronDown
+                size={16}
+                className={`shrink-0 text-gray-400 transition-transform duration-200 ${filterOpen ? "rotate-180 text-primary" : ""}`}
+              />
+            </button>
+
+            {filterOpen && (
+              <div className="absolute left-0 top-full mt-2 z-30 w-full sm:w-80 rounded-2xl border border-gray-200 bg-white p-4 shadow-xl shadow-black/15 space-y-4">
+                {/* Status Section */}
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                    {isId ? "Status Pendaftaran" : "Registration Status"}
+                  </p>
+                  <div className="flex flex-col gap-1">
+                    {statusFilters.map(({ key, label }) => {
+                      const active = activeStatus === key;
+                      const dotClass =
+                        key === "open"
+                          ? "bg-teal animate-pulse"
+                          : key === "coming_soon"
+                            ? "bg-primary"
+                            : key === "ongoing"
+                              ? "bg-amber-500"
+                              : "bg-gray-400";
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            setActiveStatus(key);
+                            setFilterOpen(false);
+                          }}
+                          className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? "bg-primary/10 text-primary"
+                              : "text-gray-700 hover:bg-gray-50"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span className={`h-2 w-2 rounded-full ${dotClass}`} />
+                            <span>{label}</span>
+                          </span>
+                          {active && <Check size={13} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Level Section */}
+                <div className="pt-3 border-t border-gray-100">
+                  <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                    <Globe size={11} className="text-teal" />
+                    {isId ? "Tingkat" : "Level"}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {levelFilters.map(({ key, label }) => {
+                      const active = activeLevel === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            setActiveLevel(key);
+                            setFilterOpen(false);
+                          }}
+                          className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                            active
+                              ? "bg-primary text-white shadow-xs"
+                              : "bg-gray-100 text-gray-700 hover:bg-primary/10 hover:text-primary"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {(activeStatus !== "open" || activeLevel !== "all") && (
+                  <div className="pt-2 border-t border-gray-100 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveStatus("open");
+                        setActiveLevel("all");
+                        setFilterOpen(false);
+                      }}
+                      className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                    >
+                      {isId ? "Reset Filter" : "Reset Filters"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Search Input */}
-          <div className="relative min-w-[240px]">
+          <div className="relative flex-1">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={isId ? "Cari nama olimpiade atau bidang..." : "Search olympiad or subject..."}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs sm:text-sm text-gray-800 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
             />
           </div>
         </div>
 
-        {/* Level Filter Pills */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-gray-400 mr-1">
-              {isId ? "Tingkat:" : "Level:"}
-            </span>
-            {levelFilters.map(({ key, label }) => (
-              <button
-                key={key}
-                onClick={() => setActiveLevel(key)}
-                className={`px-4 py-1.5 rounded-full font-bold text-xs transition-all duration-200 cursor-pointer ${
-                  activeLevel === key
-                    ? "bg-primary text-white shadow-xs shadow-primary/20"
-                    : "bg-gray-50 text-gray-600 hover:text-primary hover:bg-primary/5 border border-gray-200/80"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
+          <span className="text-xs text-gray-500">
+            {isId
+              ? `Menampilkan ${sortedAndFiltered.length} event`
+              : `Showing ${sortedAndFiltered.length} ${sortedAndFiltered.length === 1 ? "event" : "events"}`}
+          </span>
 
           <Link
             href={`/${locale}/competitions`}
@@ -430,283 +571,250 @@ export default function TimelineClient({ competitions }: Props) {
           </button>
         </div>
       ) : (
-        /* Timeline List */
-        <div className="relative pl-6 md:pl-10 before:content-[''] before:absolute before:top-4 before:bottom-4 before:left-[11px] md:before:left-[19px] before:w-0.5 before:bg-gradient-to-b before:from-primary before:via-teal before:to-primary/20 space-y-6">
+        /* Event Cards Grid */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {sortedAndFiltered.map((comp) => {
             const isOpen = comp.registrationStatus === "open";
             const isComing = comp.registrationStatus === "coming_soon";
             const isOngoing = statusTampil(comp) === "ongoing";
             const awarding = isOngoing ? tanggalAwarding(comp) : null;
             const regUrl = getValidEventRegistrationUrl(comp.slug, comp.registrationUrl, comp.websiteUrl);
-            const daysLeft = isOpen ? getDaysRemaining(comp.registrationCloseAt) : null;
+            const countdownText = isOpen ? getCountdownText(comp.registrationCloseAt, nowMs, isId) : null;
             const hasDates = Boolean(comp.registrationOpenAt || comp.registrationCloseAt);
+            const detailHref = `/${locale}/competitions/${comp.slug}`;
+            const hasEventBg = Boolean(comp.bannerUrl || isOpen || isComing || isOngoing);
 
             return (
-              <div key={comp.slug} className="relative group">
-                {/* Timeline Node Dot */}
-                <div
-                  className={`absolute -left-6 md:-left-10 top-6 w-6 h-6 md:w-10 md:h-10 rounded-full flex items-center justify-center border-4 border-white shadow-md z-10 transition-transform duration-300 group-hover:scale-110 ${
-                    isOpen
-                      ? "gradient-hero text-white shadow-primary/30"
+              <article
+                key={comp.slug}
+                className={`group relative rounded-3xl overflow-hidden p-5 sm:p-6 transition-all duration-300 border flex flex-col justify-between hover:-translate-y-1 ${
+                  hasEventBg
+                    ? isOpen
+                      ? "bg-gradient-to-br from-[#1b0d30] via-[#10192b] to-[#0a2026] text-white shadow-xl shadow-purple-950/30 border-purple-400/25 hover:border-teal-400/60"
                       : isComing
-                        ? "bg-primary text-white shadow-primary/25"
+                        ? "bg-gradient-to-br from-[#66449b] via-[#523380] to-[#3f2366] text-white shadow-xl shadow-purple-950/20 border-purple-300/30 hover:border-white/50"
                         : isOngoing
-                          ? "bg-amber-500 text-white shadow-amber-500/25"
-                          : "bg-gray-300 text-gray-600"
-                  }`}
-                >
-                  {isOpen ? (
-                    <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
-                  ) : isComing ? (
-                    <Clock size={14} />
-                  ) : isOngoing ? (
-                    <Award size={14} />
-                  ) : (
-                    <CheckCircle2 size={14} />
-                  )}
-                </div>
+                          ? "bg-gradient-to-br from-[#2b1a0c] via-[#1c1326] to-[#13192b] text-white shadow-xl shadow-amber-950/20 border-amber-400/30 hover:border-amber-300/60"
+                          : "bg-gradient-to-br from-[#161326] via-[#121829] to-[#0e1522] text-white shadow-lg border-white/15 hover:border-white/30"
+                    : "bg-white text-gray-900 border-gray-200/80 shadow-xs hover:border-gray-300"
+                }`}
+              >
+                {/* Event Banner Background Image */}
+                {comp.bannerUrl && (
+                  <>
+                    <div
+                      className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110 pointer-events-none"
+                      style={{ backgroundImage: `url(${comp.bannerUrl})` }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0518]/92 via-[#0d1222]/75 to-[#08151f]/55 pointer-events-none" />
+                  </>
+                )}
 
-                {/* Timeline Card - Clean Theme Styling */}
-                <div
-                  className={`relative rounded-2xl overflow-hidden bg-white p-6 transition-all duration-300 border ${
-                    isOpen
-                      ? "border-primary/25 shadow-lg shadow-primary/8 hover:border-teal hover:shadow-xl hover:shadow-primary/12"
-                      : isComing
-                        ? "border-primary/20 shadow-md shadow-primary/5 hover:border-primary/40 hover:shadow-lg"
-                        : isOngoing
-                          ? "border-amber-200 shadow-md shadow-amber-500/5 hover:border-amber-300"
-                          : "border-gray-200/80 shadow-xs hover:border-gray-300"
-                  }`}
-                >
-                  {/* Top Theme Gradient Accent Bar */}
-                  <div
-                    className={`absolute top-0 left-0 right-0 h-1.5 ${
-                      isOpen
-                        ? "gradient-hero"
-                        : isComing
-                          ? "bg-gradient-to-r from-primary to-primary-light"
-                          : isOngoing
-                            ? "bg-amber-400"
-                            : "bg-gray-200"
-                    }`}
-                  />
+                {/* Event Hero Ambient Lighting */}
+                {hasEventBg && (
+                  <>
+                    <div className="absolute -top-12 -left-12 w-40 h-40 rounded-full bg-[#66449b]/35 blur-2xl pointer-events-none" />
+                    <div className="absolute -bottom-12 -right-12 w-40 h-40 rounded-full bg-[#39bcbe]/25 blur-2xl pointer-events-none" />
+                    {!comp.bannerUrl && (
+                      <div className="absolute inset-0 bg-[radial-gradient(#ffffff0d_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none opacity-45" />
+                    )}
+                  </>
+                )}
 
-                  {/* Top Row: Period Badge & Status Badge */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-5 pt-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full ${
-                          isOpen
-                            ? "bg-primary/10 text-primary border border-primary/20"
-                            : isComing
-                              ? "bg-primary/8 text-primary border border-primary/15"
-                              : "bg-gray-100 text-gray-600 border border-gray-200"
-                        }`}
-                      >
-                        <Calendar size={13} className={isOpen || isComing ? "text-primary" : "text-gray-500"} />
-                        {hasDates && (isOpen || comp.registrationStatus === "closed")
-                          ? `${formatShortDate(comp.registrationOpenAt, locale)} – ${formatShortDate(comp.registrationCloseAt, locale)}`
-                          : isId
-                            ? "Jadwal Segera Diumumkan"
-                            : "Schedule To Be Announced"}
-                      </span>
-
-                      {awarding && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                          <Award size={13} />
-                          {isId ? "Awarding" : "Awarding"} {formatShortDate(awarding, locale)}
-                        </span>
-                      )}
-
-                      {daysLeft !== null && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-accent/15 text-accent-dark border border-accent/30">
-                          ⏳{" "}
-                          {daysLeft === 0
-                            ? isId
-                              ? "Hari Terakhir Pendaftaran!"
-                              : "Last Day to Register!"
-                            : isId
-                              ? `${daysLeft} hari tersisa`
-                              : `${daysLeft} days left`}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Status Pill */}
+                <div className="relative z-10">
+                  {/* Top Row: Status Pill & Countdown / Awarding */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span
-                      className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full ${
-                        isOpen
-                          ? "bg-teal/15 text-teal-dark border border-teal/30"
-                          : isComing
-                            ? "bg-primary/10 text-primary border border-primary/20"
-                            : isOngoing
-                              ? "bg-amber-50 text-amber-700 border border-amber-200"
-                              : "bg-gray-100 text-gray-500 border border-gray-200"
+                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-xs ${
+                        hasEventBg
+                          ? isOpen
+                            ? "bg-emerald-400/20 text-emerald-100 border border-emerald-300/40"
+                            : isComing
+                              ? "bg-amber-400/20 text-amber-100 border border-amber-300/40"
+                              : isOngoing
+                                ? "bg-amber-400/25 text-amber-100 border border-amber-300/45"
+                                : "bg-white/15 text-white/85 border border-white/25"
+                          : "bg-gray-100 text-gray-500 border border-gray-200"
                       }`}
                     >
                       <span
-                        className={`w-2 h-2 rounded-full ${
+                        className={`w-1.5 h-1.5 rounded-full ${
                           isOpen
-                            ? "bg-teal animate-pulse"
+                            ? "bg-emerald-300 animate-pulse"
                             : isComing
-                              ? "bg-primary"
+                              ? "bg-amber-300"
                               : isOngoing
-                                ? "bg-amber-500 animate-pulse"
+                                ? "bg-amber-300 animate-pulse"
                                 : "bg-gray-400"
                         }`}
                       />
                       {isOpen
-                        ? isId
-                          ? "Pendaftaran Dibuka"
-                          : "Registration Open"
+                        ? isId ? "Pendaftaran Dibuka" : "Registration Open"
                         : isComing
-                          ? isId
-                            ? "Segera Dibuka"
-                            : "Coming Soon"
+                          ? isId ? "Segera Dibuka" : "Coming Soon"
                           : isOngoing
-                            ? isId
-                              ? "Sedang Berlangsung"
-                              : "Ongoing"
-                            : isId
-                              ? "Pendaftaran Ditutup"
-                              : "Registration Closed"}
+                            ? isId ? "Sedang Berlangsung" : "Ongoing"
+                            : isId ? "Pendaftaran Ditutup" : "Closed"}
                     </span>
+
+                    {countdownText && (
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-bold tabular-nums px-2.5 py-1 rounded-full border backdrop-blur-xs ${
+                          hasEventBg
+                            ? "bg-amber-400/20 text-amber-200 border-amber-300/40"
+                            : "bg-accent/15 text-accent-dark border-accent/30"
+                        }`}
+                      >
+                        <span>⏳</span>
+                        <span>{countdownText}</span>
+                      </span>
+                    )}
+
+                    {awarding && (
+                      <span
+                        className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border backdrop-blur-xs ${
+                          hasEventBg
+                            ? "bg-amber-400/20 text-amber-200 border-amber-300/40"
+                            : "bg-amber-50 text-amber-700 border-amber-200"
+                        }`}
+                      >
+                        <Award size={12} />
+                        {formatShortDate(awarding, locale)}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Main Content Row */}
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div className="flex items-start gap-4">
-                      {comp.logoUrl ? (
-                        <div className="h-14 w-16 sm:w-20 flex-shrink-0 flex items-center justify-center rounded-xl bg-gradient-to-br from-primary/5 to-teal/10 border border-primary/10 p-2">
-                          <img
-                            src={comp.logoUrl}
-                            alt={comp.shortName}
-                            className="max-h-full max-w-full object-contain"
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0 bg-gradient-to-br from-primary/10 to-teal/10 border border-primary/15">
-                          {getIcon(comp.category)}
-                        </div>
-                      )}
-
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <h3 className="text-xl font-extrabold text-primary">
-                            {comp.shortName}
-                          </h3>
-
-                          <span
-                            className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
-                              comp.level === "international" || comp.level === "world"
-                                ? "bg-primary/10 text-primary border border-primary/25"
-                                : "bg-teal/10 text-teal-dark border border-teal/30"
-                            }`}
-                          >
-                            {comp.level === "international" || comp.level === "world" ? (
-                              <Globe size={11} />
-                            ) : (
-                              <Award size={11} />
-                            )}
-                            {t(`filter_${comp.level}` as Parameters<typeof t>[0])}
-                          </span>
-
-                          {comp.category && (
-                            <span className="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-gray-100 text-gray-600 border border-gray-200/80">
-                              {comp.category}
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="text-sm sm:text-base font-medium text-gray-600">
-                          {comp.name}
-                        </p>
+                  {/* Logo & Event Title (Stretched Link makes entire card clickable) */}
+                  <div className="flex items-start gap-3.5 mb-4">
+                    {comp.logoUrl ? (
+                      <div
+                        className={`h-14 w-14 flex-shrink-0 flex items-center justify-center rounded-2xl p-1.5 ${
+                          hasEventBg
+                            ? "bg-white/95 shadow-md shadow-black/25"
+                            : "bg-gradient-to-br from-primary/5 to-teal/10 border border-primary/10"
+                        }`}
+                      >
+                        <img
+                          src={comp.logoUrl}
+                          alt={comp.shortName}
+                          className="max-h-full max-w-full object-contain"
+                        />
                       </div>
-                    </div>
-
-                    {/* Timeline Milestones Box */}
-                    <div
-                      className={`grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl text-xs min-w-[280px] ${
-                        isOpen
-                          ? "bg-gradient-to-r from-primary/5 to-teal/10 border border-primary/15"
-                          : "bg-gray-50 border border-gray-100"
-                      }`}
-                    >
-                      <div>
-                        <div className="font-semibold mb-0.5 text-gray-500">
-                          {isId ? "Pembukaan Pendaftaran" : "Registration Opens"}
-                        </div>
-                        <div className="font-bold text-gray-900">
-                          {isComing
-                            ? isId
-                              ? "Segera Diumumkan"
-                              : "To Be Announced"
-                            : formatTimelineDate(comp.registrationOpenAt, locale)}
-                        </div>
+                    ) : (
+                      <div
+                        className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0 ${
+                          hasEventBg
+                            ? "bg-white/15 border border-white/25 backdrop-blur-xs"
+                            : "bg-gradient-to-br from-primary/10 to-teal/10 border border-primary/15"
+                        }`}
+                      >
+                        {getIcon(comp.category)}
                       </div>
+                    )}
 
-                      <div>
-                        <div className="font-semibold mb-0.5 text-gray-500">
-                          {isId ? "Penutupan Pendaftaran" : "Registration Closes"}
-                        </div>
-                        <div
-                          className={`font-bold ${
-                            isOpen ? "text-primary" : "text-gray-900"
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                        <h3
+                          className={`text-lg font-extrabold transition-colors ${
+                            hasEventBg
+                              ? "text-white group-hover:text-teal-200"
+                              : "text-primary group-hover:text-teal"
                           }`}
                         >
-                          {isComing
-                            ? isId
-                              ? "Segera Diumumkan"
-                              : "To Be Announced"
-                            : formatTimelineDate(comp.registrationCloseAt, locale)}
-                        </div>
+                          <Link
+                            href={detailHref}
+                            className="after:absolute after:inset-0 focus:outline-none"
+                          >
+                            {comp.shortName}
+                          </Link>
+                        </h3>
+
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                            hasEventBg
+                              ? "bg-white/18 text-white border border-white/30 backdrop-blur-xs"
+                              : comp.level === "international" || comp.level === "world"
+                                ? "bg-primary/10 text-primary border border-primary/25"
+                                : "bg-teal/10 text-teal-dark border border-teal/30"
+                          }`}
+                        >
+                          {t(`filter_${comp.level}` as Parameters<typeof t>[0])}
+                        </span>
                       </div>
+
+                      <p
+                        className={`text-sm font-medium line-clamp-2 leading-snug ${
+                          hasEventBg ? "text-white/85" : "text-gray-600"
+                        }`}
+                      >
+                        {comp.name}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Action Buttons Footer */}
-                  {(isOpen || comp.guidebookUrl || (comp.timeline && comp.timeline.length > 0)) && (
-                    <div className="mt-5 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-end gap-2.5">
-                      {comp.timeline && comp.timeline.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPreviewComp(comp);
-                            setPreviewTab("all");
-                          }}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary/10 text-primary hover:bg-primary hover:text-white border border-primary/20 transition-all cursor-pointer shadow-xs"
-                        >
-                          <Eye size={14} />
-                          {isId ? "Preview Lengkap Timeline" : "Full Timeline Preview"}
-                        </button>
-                      )}
-
-                      {comp.guidebookUrl && (
-                        <a
-                          href={comp.guidebookUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all"
-                        >
-                          <BookOpen size={14} />
-                          {isId ? "Buku Panduan" : "Guidebook"}
-                        </a>
-                      )}
-
-                      {isOpen && (
-                        <a
-                          href={regUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold gradient-hero text-white hover:opacity-95 shadow-md shadow-primary/20 transition-all"
-                        >
-                          {isId ? "Daftar Sekarang →" : "Register Now →"}
-                        </a>
-                      )}
+                  {/* Registration Period Box */}
+                  <div
+                    className={`grid grid-cols-2 gap-3 p-3.5 rounded-2xl text-xs ${
+                      hasEventBg
+                        ? "bg-white/12 border border-white/20 backdrop-blur-md"
+                        : "bg-gray-50 border border-gray-100"
+                    }`}
+                  >
+                    <div>
+                      <div className={`font-semibold mb-0.5 text-[11px] ${hasEventBg ? "text-white/70" : "text-gray-500"}`}>
+                        {isId ? "Dibuka" : "Opens"}
+                      </div>
+                      <div className={`font-bold ${hasEventBg ? "text-white" : "text-gray-900"}`}>
+                        {isComing || !hasDates
+                          ? isId ? "Segera" : "TBA"
+                          : formatShortDate(comp.registrationOpenAt, locale)}
+                      </div>
                     </div>
+
+                    <div>
+                      <div className={`font-semibold mb-0.5 text-[11px] ${hasEventBg ? "text-white/70" : "text-gray-500"}`}>
+                        {isId ? "Ditutup" : "Closes"}
+                      </div>
+                      <div className={`font-bold ${hasEventBg ? "text-teal-200" : isOpen ? "text-primary" : "text-gray-900"}`}>
+                        {isComing || !hasDates
+                          ? isId ? "Segera" : "TBA"
+                          : formatShortDate(comp.registrationCloseAt, locale)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Footer */}
+                <div
+                  className={`relative z-10 mt-5 pt-4 border-t flex items-center justify-between gap-2 ${
+                    hasEventBg ? "border-white/15" : "border-gray-100"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold group-hover:translate-x-0.5 transition-transform ${
+                      hasEventBg ? "text-teal-200" : "text-primary"
+                    }`}
+                  >
+                    <span>{isId ? "Lihat Detail, Timeline & Biaya" : "View Info, Timeline & Fee"}</span>
+                    <ArrowRight size={13} />
+                  </span>
+
+                  {isOpen && (
+                    <a
+                      href={regUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`relative z-20 inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 shadow-md ${
+                        hasEventBg
+                          ? "bg-white text-[#1a0f30] hover:bg-white/95 hover:text-[#66449b]"
+                          : "gradient-hero text-white hover:opacity-95 shadow-primary/20"
+                      }`}
+                    >
+                      {isId ? "Daftar" : "Register"}
+                    </a>
                   )}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
@@ -1051,44 +1159,28 @@ export default function TimelineClient({ competitions }: Props) {
               })()}
 
               {/* Modal Action Footer */}
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-gray-100 bg-gray-50/80 px-6 py-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  {previewComp.guidebookUrl && (
-                    <a
-                      href={previewComp.guidebookUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-gray-700 border border-gray-200 hover:bg-gray-100 transition-all"
-                    >
-                      <BookOpen size={14} />
-                      {isId ? "Buku Panduan" : "Guidebook"}
-                    </a>
-                  )}
-                </div>
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-gray-100 bg-gray-50/80 px-6 py-4">
+                <button
+                  onClick={() => setPreviewComp(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-200/80 transition-all cursor-pointer"
+                >
+                  {isId ? "Tutup" : "Close"}
+                </button>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setPreviewComp(null)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-200/80 transition-all cursor-pointer"
+                {previewComp.registrationStatus === "open" && (
+                  <a
+                    href={getValidEventRegistrationUrl(
+                      previewComp.slug,
+                      previewComp.registrationUrl,
+                      previewComp.websiteUrl
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold gradient-hero text-white hover:opacity-95 shadow-md shadow-primary/20 transition-all"
                   >
-                    {isId ? "Tutup" : "Close"}
-                  </button>
-
-                  {previewComp.registrationStatus === "open" && (
-                    <a
-                      href={getValidEventRegistrationUrl(
-                        previewComp.slug,
-                        previewComp.registrationUrl,
-                        previewComp.websiteUrl
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold gradient-hero text-white hover:opacity-95 shadow-md shadow-primary/20 transition-all"
-                    >
-                      {isId ? "Daftar Sekarang →" : "Register Now →"}
-                    </a>
-                  )}
-                </div>
+                    {isId ? "Daftar Sekarang →" : "Register Now →"}
+                  </a>
+                )}
               </div>
             </motion.div>
           </div>

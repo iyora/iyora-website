@@ -20,7 +20,7 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background-color: #ffffff;
+  background-color: #faf9fd;
   color: #1a1a2e;
 }
 
@@ -30,6 +30,22 @@ body {
 
 .gradient-cta {
   background: linear-gradient(135deg, #4f3280 0%, #66449b 100%);
+}
+
+main:has(> .gradient-cta:last-child) + footer {
+  margin-top: -3rem;
+}
+
+@media (min-width: 640px) {
+  main:has(> .gradient-cta:last-child) + footer {
+    margin-top: -4.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  main:has(> .gradient-cta:last-child) + footer {
+    margin-top: -5.5rem;
+  }
 }
 
 .text-gradient {
@@ -90,5 +106,10 @@ body {
 
 .animate-balloon-3 {
   animation: balloonFloat3 8s ease-in-out infinite 2s;
+}
+
+.iyora-tilt-card {
+  transition: transform .15s ease-out;
+  will-change: transform;
 }
 

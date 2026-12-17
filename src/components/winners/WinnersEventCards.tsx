@@ -25,6 +25,7 @@ interface WinnersEventCardsProps {
   year: number;
   winners: WinnerItem[];
   announcements?: WinnerAnnouncementDoc[];
+  eventBanners?: Record<string, string>;
   onSelectEvent: (competitionCode: string) => void;
   onBackToYears: () => void;
 }
@@ -33,6 +34,7 @@ export default function WinnersEventCards({
   year,
   winners,
   announcements = [],
+  eventBanners = {},
   onSelectEvent,
   onBackToYears,
 }: WinnersEventCardsProps) {
@@ -145,41 +147,79 @@ export default function WinnersEventCards({
 
               const catList = Array.from(e.categories);
 
+              const bannerUrl = eventBanners[e.code.trim().toUpperCase()];
+              const hasBanner = Boolean(bannerUrl);
+
               return (
                 <div
                   key={e.code}
-                  className="group relative rounded-3xl p-6 sm:p-7 bg-white border border-gray-200/90 shadow-md hover:shadow-2xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between overflow-hidden hover:scale-[1.015]"
+                  className={clsx(
+                    "group relative rounded-3xl p-6 sm:p-7 border transition-all duration-300 flex flex-col justify-between overflow-hidden hover:scale-[1.015]",
+                    hasBanner
+                      ? "bg-[#071c36] border-white/15 shadow-lg hover:shadow-2xl hover:border-sky-300/50"
+                      : "bg-white border-gray-200/90 shadow-md hover:shadow-2xl hover:border-primary/40"
+                  )}
                 >
+                  {/* Event Background Banner + Overlay */}
+                  {bannerUrl && (
+                    <>
+                      <img
+                        src={bannerUrl}
+                        alt={e.fullName}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#071c36]/88 via-[#0d3b66]/82 to-[#0b2948]/92" />
+                    </>
+                  )}
+
                   {/* Subtle top color banner */}
                   <div
                     className={clsx(
-                      "absolute top-0 left-0 right-0 h-2 bg-gradient-to-r",
+                      "absolute top-0 left-0 right-0 h-2 bg-gradient-to-r z-10",
                       isIntl
                         ? "from-amber-400 via-orange-500 to-primary"
                         : "from-[#3B79A7] via-[#358EAA] to-[#2EA3AD]"
                     )}
                   />
 
-                  <div>
+                  <div className="relative z-10">
                     {/* Top Badges */}
                     <div className="flex items-center justify-between gap-2 mb-4 pt-1">
                       <div className="flex items-center gap-2">
                         <span
                           className={clsx(
                             "text-xs font-black px-2.5 py-1 rounded-xl uppercase tracking-wider border shadow-xs",
-                            isIntl
-                              ? "bg-amber-50 text-amber-900 border-amber-300"
-                              : "bg-blue-50 text-blue-900 border-blue-200"
+                            hasBanner
+                              ? isIntl
+                                ? "bg-amber-400/20 text-amber-200 border-amber-300/40 backdrop-blur-sm"
+                                : "bg-sky-400/20 text-sky-100 border-sky-300/40 backdrop-blur-sm"
+                              : isIntl
+                                ? "bg-amber-50 text-amber-900 border-amber-300"
+                                : "bg-blue-50 text-blue-900 border-blue-200"
                           )}
                         >
                           {e.code}
                         </span>
-                        <span className="text-[11px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md border border-gray-200">
+                        <span
+                          className={clsx(
+                            "text-[11px] font-bold px-2 py-0.5 rounded-md border",
+                            hasBanner
+                              ? "text-white/90 bg-white/15 border-white/25 backdrop-blur-sm"
+                              : "text-gray-500 bg-gray-100 border-gray-200"
+                          )}
+                        >
                           {isIntl ? (isEn ? "International" : "Internasional") : (isEn ? "National" : "Nasional")}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                        <ShieldCheck size={12} className="text-emerald-600" />
+                      <div
+                        className={clsx(
+                          "flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md border",
+                          hasBanner
+                            ? "text-emerald-200 bg-emerald-500/20 border-emerald-300/35 backdrop-blur-sm"
+                            : "text-emerald-700 bg-emerald-50 border-emerald-200"
+                        )}
+                      >
+                        <ShieldCheck size={12} className={hasBanner ? "text-emerald-300" : "text-emerald-600"} />
                         <span>SIMT</span>
                       </div>
                     </div>
@@ -187,7 +227,12 @@ export default function WinnersEventCards({
                     {/* Competition Name */}
                     <h3
                       onClick={() => onSelectEvent(e.code)}
-                      className="text-lg sm:text-xl font-extrabold text-gray-900 group-hover:text-primary transition-colors cursor-pointer mb-4 leading-snug"
+                      className={clsx(
+                        "text-lg sm:text-xl font-extrabold transition-colors cursor-pointer mb-4 leading-snug",
+                        hasBanner
+                          ? "text-white group-hover:text-sky-200"
+                          : "text-gray-900 group-hover:text-primary"
+                      )}
                     >
                       {e.fullName.replace(`${e.code} - `, "").replace(`${e.code} — `, "")}
                     </h3>
@@ -195,14 +240,24 @@ export default function WinnersEventCards({
                     {/* Bidang / Field Badges */}
                     {catList.length > 0 && (
                       <div className="space-y-1 mb-6">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                        <span
+                          className={clsx(
+                            "text-[10px] font-bold uppercase tracking-wider block",
+                            hasBanner ? "text-sky-200/80" : "text-gray-400"
+                          )}
+                        >
                           {isEn ? "Fields in this Event:" : "Bidang dalam Event ini:"}
                         </span>
                         <div className="flex flex-wrap gap-1">
                           {catList.map((cat) => (
                             <span
                               key={cat}
-                              className="text-[11px] font-semibold text-gray-700 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md"
+                              className={clsx(
+                                "text-[11px] font-semibold px-2 py-0.5 rounded-md border",
+                                hasBanner
+                                  ? "text-white/95 bg-white/15 border-white/20 backdrop-blur-sm"
+                                  : "text-gray-700 bg-gray-100 border-gray-200"
+                              )}
                             >
                               {cat}
                             </span>
@@ -213,7 +268,12 @@ export default function WinnersEventCards({
                   </div>
 
                   {/* Actions Row */}
-                  <div className="pt-4 border-t border-gray-100 space-y-2">
+                  <div
+                    className={clsx(
+                      "relative z-10 pt-4 border-t space-y-2",
+                      hasBanner ? "border-white/15" : "border-gray-100"
+                    )}
+                  >
                     <button
                       onClick={() => onSelectEvent(e.code)}
                       className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-extrabold shadow-sm shadow-primary/25 transition-all cursor-pointer group-hover:scale-[1.01]"
@@ -230,7 +290,12 @@ export default function WinnersEventCards({
                             href={skOnline.downloadUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-blue-50/90 hover:bg-blue-100 text-[11px] font-bold text-blue-800 border border-blue-200 transition-colors shadow-2xs"
+                            className={clsx(
+                              "flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-colors shadow-2xs",
+                              hasBanner
+                                ? "bg-white/90 hover:bg-white text-blue-900 border-white/60"
+                                : "bg-blue-50/90 hover:bg-blue-100 text-blue-800 border-blue-200"
+                            )}
                             title={skOnline.title}
                           >
                             <FileText size={12} className="text-blue-600 shrink-0" />
@@ -242,7 +307,12 @@ export default function WinnersEventCards({
                             href={skOffline.downloadUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-amber-50/90 hover:bg-amber-100 text-[11px] font-bold text-amber-900 border border-amber-200 transition-colors shadow-2xs"
+                            className={clsx(
+                              "flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-colors shadow-2xs",
+                              hasBanner
+                                ? "bg-amber-50/95 hover:bg-white text-amber-900 border-amber-200/80"
+                                : "bg-amber-50/90 hover:bg-amber-100 text-amber-900 border-amber-200"
+                            )}
                             title={skOffline.title}
                           >
                             <FileText size={12} className="text-amber-700 shrink-0" />
@@ -268,10 +338,15 @@ export default function WinnersEventCards({
                             href={doc.downloadUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-gray-50 hover:bg-gray-100 text-[11px] font-bold text-gray-600 border border-gray-200 transition-colors"
+                            className={clsx(
+                              "w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-[11px] font-bold border transition-colors",
+                              hasBanner
+                                ? "bg-white/15 hover:bg-white/25 text-white border-white/25 backdrop-blur-sm"
+                                : "bg-gray-50 hover:bg-gray-100 text-gray-600 border-gray-200"
+                            )}
                             title={doc.title}
                           >
-                            <FileText size={12} className="text-gray-400" />
+                            <FileText size={12} className={hasBanner ? "text-sky-200" : "text-gray-400"} />
                             <span>{label}</span>
                           </a>
                         );

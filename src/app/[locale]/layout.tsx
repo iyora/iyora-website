@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import EventPopup from "@/components/common/EventPopup";
+import CardTilt3D from "@/components/common/CardTilt3D";
 import { fetchNewsPreview, fetchCompetitionsData } from "@/lib/supabase";
 import { ambilAcaraPopup } from "@/lib/popupTimeline";
 
@@ -137,6 +138,7 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider messages={messages}>
+      <CardTilt3D />
       <EventPopup acara={acaraPopup} />
       <Navbar newsPreview={newsPreview} competitions={competitions} />
       <main>{children}</main>

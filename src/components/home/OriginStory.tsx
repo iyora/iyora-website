@@ -44,7 +44,7 @@ export default function OriginStory() {
   const bodyParagraphs = t("body").split("\n\n").filter(Boolean);
 
   return (
-    <section className="bg-white py-16 md:py-24 px-6 overflow-hidden">
+    <section className="relative z-0 bg-white -mt-[210px] pt-[calc(210px+4rem)] md:pt-[calc(210px+6rem)] pb-16 md:pb-24 px-6 overflow-hidden">
       <div className="max-w-6xl mx-auto">
         {/* Title */}
         <motion.div

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import KalenderInteraktif, { type EntriKalender } from "@/components/kalender/KalenderInteraktif";
 import { ambilKalender, bacaBulan, geserBulan, kisiBulan, kunciBulan } from "@/lib/kalender";
 
@@ -61,43 +61,88 @@ export default async function KalenderPage({
   const sesudah = geserBulan(tahun, bulan, 1);
   const judulBulan = new Date(Date.UTC(tahun, bulan - 1, 1)).toLocaleDateString(isEn ? "en-GB" : "id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
   const tautan = (t: number, b: number) => `/${locale}/calendar?bulan=${kunciBulan(t, b)}`;
-  const tombol = "grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-white/10 text-white transition hover:bg-white/20";
+  const tombol = "grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white transition-all hover:bg-white hover:text-primary active:scale-95";
+
+  const jumlahOlimpiade = new Set(entri.map((e) => `${e.akronim}-${e.tahun}`)).size;
+  const jumlahPenting = entri.filter((e) => e.jenis === "penting").length;
 
   return (
-    <>
-      <section className="gradient-hero px-6 pb-10 pt-32 text-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">IYORA</p>
-            <h1 className="mt-2 text-4xl font-bold md:text-5xl">{isEn ? "Olympiad Calendar" : "Kalender Olimpiade"}</h1>
-            <p className="mt-3 max-w-2xl text-base text-white/85">
-              {isEn
-                ? "Registration deadlines, opening ceremonies, exam rounds and awarding of every IYORA olympiad."
-                : "Batas pendaftaran, pembukaan, babak ujian, hingga penganugerahan setiap olimpiade IYORA."}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href={tautan(sebelum.tahun, sebelum.bulan)} scroll={false} className={tombol} aria-label={isEn ? "Previous month" : "Bulan sebelumnya"}>
-              <ChevronLeft size={18} />
-            </Link>
-            <p className="min-w-[10rem] text-center text-lg font-bold capitalize">{judulBulan}</p>
-            <Link href={tautan(sesudah.tahun, sesudah.bulan)} scroll={false} className={tombol} aria-label={isEn ? "Next month" : "Bulan berikutnya"}>
-              <ChevronRight size={18} />
-            </Link>
-            {(kini.tahun !== tahun || kini.bulan !== bulan) && (
-              <Link href={tautan(kini.tahun, kini.bulan)} scroll={false} className="ml-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-primary shadow">
-                {isEn ? "Today" : "Hari ini"}
+    <div className="min-h-screen bg-gradient-to-b from-[#f6f3fc] via-[#fbfafe] to-white">
+      <section className="gradient-hero relative overflow-hidden px-6 pb-16 pt-28 md:pb-20 md:pt-32 text-white">
+        {/* Decorative ambient glow & floating circles */}
+        <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-white/10 blur-3xl animate-balloon-1" />
+        <div className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-teal-light/20 blur-3xl animate-balloon-2" />
+        <div className="pointer-events-none absolute top-14 right-16 h-36 w-36 rounded-full bg-white/[0.06] animate-balloon-3" />
+
+        <div className="relative mx-auto max-w-6xl">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md shadow-sm">
+                <Sparkles size={13} className="text-amber-300" />
+                <span>{isEn ? "Official Schedule" : "Jadwal Resmi IYORA"}</span>
+              </span>
+              <h1 className="mt-4 text-4xl font-extrabold tracking-tight md:text-5xl drop-shadow-sm">
+                {isEn ? "Olympiad Calendar" : "Kalender Olimpiade"}
+              </h1>
+              <p className="mt-3 max-w-2xl text-base text-white/85 leading-relaxed">
+                {isEn
+                  ? "Registration deadlines, opening ceremonies, exam rounds and awarding of every IYORA olympiad."
+                  : "Batas pendaftaran, pembukaan, babak ujian, hingga penganugerahan setiap olimpiade IYORA."}
+              </p>
+
+              {/* Quick month summary pills */}
+              {data !== null && (
+                <div className="mt-5 flex flex-wrap items-center gap-2.5 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1.5 backdrop-blur-md">
+                    <CalendarDays size={13} className="text-teal-light" />
+                    <span>{jumlahOlimpiade} {isEn ? "Olympiads" : "Olimpiade"}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1.5 backdrop-blur-md">
+                    <span className="h-2 w-2 rounded-full bg-[#39bcbe]" />
+                    <span>{entri.length} {isEn ? "Total Agenda" : "Total Agenda"}</span>
+                  </span>
+                  {jumlahPenting > 0 && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/35 bg-amber-400/15 px-3 py-1.5 text-amber-100 backdrop-blur-md">
+                      <span className="h-2 w-2 rounded-full bg-[#fb9722]" />
+                      <span>{jumlahPenting} {isEn ? "Key Dates" : "Tanggal Penting"}</span>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Floating Month Navigator Pill */}
+            <div className="flex flex-wrap items-center gap-2 self-start lg:self-end rounded-full border border-white/25 bg-white/14 p-1.5 shadow-xl shadow-black/15 backdrop-blur-xl">
+              <Link href={tautan(sebelum.tahun, sebelum.bulan)} scroll={false} className={tombol} aria-label={isEn ? "Previous month" : "Bulan sebelumnya"}>
+                <ChevronLeft size={18} />
               </Link>
-            )}
+              <p className="min-w-[10.5rem] px-2 text-center text-base sm:text-lg font-bold capitalize tracking-tight">
+                {judulBulan}
+              </p>
+              <Link href={tautan(sesudah.tahun, sesudah.bulan)} scroll={false} className={tombol} aria-label={isEn ? "Next month" : "Bulan berikutnya"}>
+                <ChevronRight size={18} />
+              </Link>
+              {(kini.tahun !== tahun || kini.bulan !== bulan) && (
+                <Link
+                  href={tautan(kini.tahun, kini.bulan)}
+                  scroll={false}
+                  className="ml-1 rounded-full bg-white px-4 py-2 text-xs font-bold text-primary shadow-md transition-transform hover:-translate-y-0.5"
+                >
+                  {isEn ? "Today" : "Hari ini"}
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-10 md:py-14">
+      <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6 pb-16">
         {data === null ? (
-          <p className="py-16 text-center text-gray-500">
-            {isEn ? "The calendar could not be loaded. Please try again shortly." : "Kalender belum dapat dimuat. Silakan coba beberapa saat lagi."}
-          </p>
+          <div className="rounded-3xl border border-[#ece7f5] bg-white p-12 text-center shadow-lg shadow-primary/5">
+            <p className="text-gray-500">
+              {isEn ? "The calendar could not be loaded. Please try again shortly." : "Kalender belum dapat dimuat. Silakan coba beberapa saat lagi."}
+            </p>
+          </div>
         ) : (
           <KalenderInteraktif
             key={kunci}
@@ -119,6 +164,6 @@ export default async function KalenderPage({
           />
         )}
       </section>
-    </>
+    </div>
   );
 }

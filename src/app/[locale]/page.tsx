@@ -6,7 +6,6 @@ import CompetitionsSection from "@/components/home/CompetitionsSection";
 import WhyIYORA from "@/components/home/WhyIYORA";
 import KurasiSection from "@/components/home/KurasiSection";
 import CTASection from "@/components/home/CTASection";
-import HomePreloader from "@/components/home/HomePreloader";
 import { fetchCompetitionsData, fetchSiteStats } from "@/lib/supabase";
 import { ambilHasilKurasi } from "@/lib/kurasiDashboard";
 
@@ -25,7 +24,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <HomePreloader />
       <HeroSection />
       <OriginStory />
       <StatsSection stats={statistik} />

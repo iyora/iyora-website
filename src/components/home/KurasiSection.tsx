@@ -8,10 +8,10 @@ import DaftarHasilKurasi from "@/components/kurasi/DaftarHasilKurasi";
 import type { HasilKurasi } from "@/lib/kurasiDashboard";
 
 const BENEFITS = [
-  { icon: BadgeCheck,     key: "b1", color: "#66449b", bg: "#66449b18", light: "#f3eeff" },
-  { icon: Database,       key: "b2", color: "#39bcbe", bg: "#39bcbe18", light: "#edfafa" },
-  { icon: GraduationCap,  key: "b3", color: "#fb9722", bg: "#fb972218", light: "#fff7ed" },
-  { icon: ShieldCheck,    key: "b4", color: "#66449b", bg: "#66449b18", light: "#f3eeff" },
+  { icon: BadgeCheck,     key: "b1", color: "#66449b", headerClass: "from-[#f3eeff] to-white" },
+  { icon: Database,       key: "b2", color: "#39bcbe", headerClass: "from-[#edfafa] to-white" },
+  { icon: GraduationCap,  key: "b3", color: "#fb9722", headerClass: "from-[#fff7ed] to-white" },
+  { icon: ShieldCheck,    key: "b4", color: "#66449b", headerClass: "from-[#f3eeff] to-white" },
 ] as const;
 
 export default function KurasiSection({ hasil = [] }: { hasil?: HasilKurasi[] }) {
@@ -78,7 +78,7 @@ export default function KurasiSection({ hasil = [] }: { hasil?: HasilKurasi[] })
 
         {/* Benefits grid — 2 cols on mobile, 4 on lg */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 mb-10">
-          {BENEFITS.map(({ icon: Icon, key, color, bg, light }, i) => (
+          {BENEFITS.map(({ icon: Icon, key, color, headerClass }, i) => (
             <motion.div
               key={key}
               initial={{ opacity: 0, y: 28 }}
@@ -86,12 +86,11 @@ export default function KurasiSection({ hasil = [] }: { hasil?: HasilKurasi[] })
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
               className="rounded-2xl overflow-hidden border hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex flex-col"
-              style={{ borderColor: `${color}28` }}
+              style={{ borderColor: `${color}35` }}
             >
               {/* Colored icon header */}
               <div
-                className="px-4 pt-5 pb-3 md:px-5 md:pt-6 md:pb-4 flex flex-col items-start gap-3"
-                style={{ background: `linear-gradient(145deg, ${light}, white)` }}
+                className={`px-4 pt-5 pb-3 md:px-5 md:pt-6 md:pb-4 flex flex-col items-start gap-3 bg-gradient-to-br ${headerClass}`}
               >
                 <div
                   className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm"

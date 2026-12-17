@@ -173,7 +173,7 @@ export default function NewsTabs({ news, announcements, pressRelease = [], press
     } else if (tabParam === "gallery" && !typeParam) {
       setGalleryFilter("all");
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tabParam, typeParam]);
 
 
@@ -199,7 +199,7 @@ export default function NewsTabs({ news, announcements, pressRelease = [], press
     return true;
   });
 
-  const totalCount = news.length + announcements.length + pressRelease.length + gallery.length;
+  const allTabCount = pressRelease.length + news.length;
 
   return (
     <>
@@ -217,254 +217,194 @@ export default function NewsTabs({ news, announcements, pressRelease = [], press
         <div className="max-w-7xl mx-auto">
           {/* Tab content */}
           <div className="min-h-[300px]">
-          {/* VIEW ALL (Semua) */}
-          {activeTab === "all" && (
-            totalCount > 0 ? (
-              <div className="space-y-16">
-                {/* News Section */}
-                {news.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-6">
-                      <div className="flex items-center gap-2">
-                        <Newspaper className="text-primary" size={22} />
-                        <h2 className="text-2xl font-bold text-gray-900">
-                          {t("tab_news")}
-                        </h2>
+            {/* VIEW ALL (Semua: hanya Press Release di atas & Latest News di bawah) */}
+            {activeTab === "all" && (
+              allTabCount > 0 ? (
+                <div className="space-y-16">
+                  {/* Press Release Section (Bagian Atas) */}
+                  {pressRelease.length > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-2">
+                          <FileText className="text-primary" size={22} />
+                          <h2 className="text-2xl font-bold text-gray-900">
+                            {t("tab_press_release")}
+                          </h2>
+                        </div>
+                        <Link
+                          href={`/${locale}/news?tab=press_release`}
+                          onClick={() => setActiveTab("press_release")}
+                          className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          {locale === "en" ? "View all press releases" : "Lihat semua siaran pers"} <ArrowRight size={14} />
+                        </Link>
                       </div>
-                      <Link
-                        href={`/${locale}/news?tab=news`}
-                        onClick={() => setActiveTab("news")}
-                        className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        {locale === "en" ? "View all news" : "Lihat semua berita"} <ArrowRight size={14} />
-                      </Link>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {news.slice(0, 3).map((article) => (
-                        <ArticleCard
-                          key={article.id}
-                          article={article}
-                          badge="Berita"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Announcements Section */}
-                {announcements.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-6">
-                      <div className="flex items-center gap-2">
-                        <Megaphone className="text-primary" size={22} />
-                        <h2 className="text-2xl font-bold text-gray-900">
-                          {t("tab_announcements")}
-                        </h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {pressRelease.slice(0, 3).map((article) => (
+                          <ArticleCard
+                            key={article.id}
+                            article={article}
+                            badge="Siaran Pers"
+                          />
+                        ))}
                       </div>
-                      <Link
-                        href={`/${locale}/news?tab=announcements`}
-                        onClick={() => setActiveTab("announcements")}
-                        className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        {locale === "en" ? "View all announcements" : "Lihat semua pengumuman"} <ArrowRight size={14} />
-                      </Link>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {announcements.slice(0, 3).map((article) => (
-                        <ArticleCard
-                          key={article.id}
-                          article={article}
-                          badge="Pengumuman"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Press Release Section */}
-                {pressRelease.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-6">
-                      <div className="flex items-center gap-2">
-                        <FileText className="text-primary" size={22} />
-                        <h2 className="text-2xl font-bold text-gray-900">
-                          {t("tab_press_release")}
-                        </h2>
-                      </div>
-                      <Link
-                        href={`/${locale}/news?tab=press_release`}
-                        onClick={() => setActiveTab("press_release")}
-                        className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        {locale === "en" ? "View all press releases" : "Lihat semua siaran pers"} <ArrowRight size={14} />
-                      </Link>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {pressRelease.slice(0, 3).map((article) => (
-                        <ArticleCard
-                          key={article.id}
-                          article={article}
-                          badge="Siaran Pers"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Gallery Section */}
-                {gallery.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-6">
-                      <div className="flex items-center gap-2">
-                        <Images className="text-primary" size={22} />
-                        <h2 className="text-2xl font-bold text-gray-900">
-                          {t("tab_gallery")}
-                        </h2>
-                      </div>
-                      <Link
-                        href={`/${locale}/news?tab=gallery`}
-                        onClick={() => setActiveTab("gallery")}
-                        className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        {locale === "en" ? "View all gallery items" : "Lihat semua galeri"} <ArrowRight size={14} />
-                      </Link>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {gallery.slice(0, 3).map((item) => (
-                        <ArticleCard
-                          key={item.id}
-                          article={item}
-                          badge="Galeri"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <EmptyState tab="all" t={t} />
-            )
-          )}
-
-          {/* News Tab */}
-          {activeTab === "news" && (
-            news.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {news.map((article) => (
-                  <ArticleCard
-                    key={article.id}
-                    article={article}
-                    badge="Berita"
-                  />
-                ))}
-              </div>
-            ) : (
-              <EmptyState tab="news" t={t} />
-            )
-          )}
-
-          {/* Announcements Tab */}
-          {activeTab === "announcements" && (
-            announcements.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {announcements.map((article) => (
-                  <ArticleCard
-                    key={article.id}
-                    article={article}
-                    badge="Pengumuman"
-                  />
-                ))}
-              </div>
-            ) : (
-              <EmptyState tab="announcements" t={t} />
-            )
-          )}
-
-          {/* Press Release Tab */}
-          {activeTab === "press_release" && (
-            pressRelease.length + pressReleaseDokumen.length > 0 ? (
-              <PressReleaseTahunan
-                artikel={pressRelease}
-                dokumen={pressReleaseDokumen}
-                kartuArtikel={(article) => (
-                  <ArticleCard key={article.id} article={article} badge="Siaran Pers" />
-                )}
-              />
-            ) : (
-              <EmptyState tab="press_release" t={t} />
-            )
-          )}
-
-          {/* Gallery Tab */}
-          {activeTab === "gallery" && (
-            <div>
-              {/* Gallery Sub-filter Pills: Semua, Foto, Video */}
-              <div className="flex items-center justify-center gap-2 mb-8">
-                <button
-                  onClick={() => setGalleryFilter("all")}
-                  className={clsx(
-                    "flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer",
-                    galleryFilter === "all"
-                      ? "bg-primary text-white shadow-sm"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                   )}
-                >
-                  <Images size={13} />
-                  <span>{locale === "en" ? "All" : "Semua"}</span>
-                  <span className="text-[11px] opacity-80">({gallery.length})</span>
-                </button>
-                <button
-                  onClick={() => setGalleryFilter("photo")}
-                  className={clsx(
-                    "flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer",
-                    galleryFilter === "photo"
-                      ? "bg-primary text-white shadow-sm"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                  )}
-                >
-                  <Camera size={13} />
-                  <span>{locale === "en" ? "Photos" : "Foto"}</span>
-                  <span className="text-[11px] opacity-80">
-                    ({gallery.filter((i) => !isVideoItem(i) || (i.photos && i.photos.length > 0)).length})
-                  </span>
-                </button>
-                <button
-                  onClick={() => setGalleryFilter("video")}
-                  className={clsx(
-                    "flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer",
-                    galleryFilter === "video"
-                      ? "bg-primary text-white shadow-sm"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                  )}
-                >
-                  <Video size={13} />
-                  <span>{locale === "en" ? "Videos" : "Video"}</span>
-                  <span className="text-[11px] opacity-80">
-                    ({gallery.filter((i) => isVideoItem(i)).length})
-                  </span>
-                </button>
-              </div>
 
-              {filteredGallery.length > 0 ? (
+                  {/* Latest News Section */}
+                  {news.length > 0 && (
+                    <div>
+                      <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-2">
+                          <Newspaper className="text-primary" size={22} />
+                          <h2 className="text-2xl font-bold text-gray-900">
+                            {t("tab_news")}
+                          </h2>
+                        </div>
+                        <Link
+                          href={`/${locale}/news?tab=news`}
+                          onClick={() => setActiveTab("news")}
+                          className="text-sm font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          {locale === "en" ? "View all news" : "Lihat semua berita"} <ArrowRight size={14} />
+                        </Link>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {news.slice(0, 3).map((article) => (
+                          <ArticleCard
+                            key={article.id}
+                            article={article}
+                            badge="Berita"
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <EmptyState tab="all" t={t} />
+              )
+            )}
+
+            {/* News Tab */}
+            {activeTab === "news" && (
+              news.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredGallery.map((item) => (
+                  {news.map((article) => (
                     <ArticleCard
-                      key={item.id}
-                      article={item}
-                      badge="Galeri"
+                      key={article.id}
+                      article={article}
+                      badge="Berita"
                     />
                   ))}
                 </div>
               ) : (
-                <EmptyState tab="gallery" t={t} />
-              )}
-            </div>
-          )}
-        </div>
+                <EmptyState tab="news" t={t} />
+              )
+            )}
 
-      </div>
-    </section>
-  </>
+            {/* Announcements Tab */}
+            {activeTab === "announcements" && (
+              announcements.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {announcements.map((article) => (
+                    <ArticleCard
+                      key={article.id}
+                      article={article}
+                      badge="Pengumuman"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <EmptyState tab="announcements" t={t} />
+              )
+            )}
+
+            {/* Press Release Tab */}
+            {activeTab === "press_release" && (
+              pressRelease.length + pressReleaseDokumen.length > 0 ? (
+                <PressReleaseTahunan
+                  artikel={pressRelease}
+                  dokumen={pressReleaseDokumen}
+                  kartuArtikel={(article) => (
+                    <ArticleCard key={article.id} article={article} badge="Siaran Pers" />
+                  )}
+                />
+              ) : (
+                <EmptyState tab="press_release" t={t} />
+              )
+            )}
+
+            {/* Gallery Tab */}
+            {activeTab === "gallery" && (
+              <div>
+                {/* Gallery Sub-filter Pills: Semua, Foto, Video */}
+                <div className="flex items-center justify-center gap-2 mb-8">
+                  <button
+                    onClick={() => setGalleryFilter("all")}
+                    className={clsx(
+                      "flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer",
+                      galleryFilter === "all"
+                        ? "bg-primary text-white shadow-sm"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    )}
+                  >
+                    <Images size={13} />
+                    <span>{locale === "en" ? "All" : "Semua"}</span>
+                    <span className="text-[11px] opacity-80">({gallery.length})</span>
+                  </button>
+                  <button
+                    onClick={() => setGalleryFilter("photo")}
+                    className={clsx(
+                      "flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer",
+                      galleryFilter === "photo"
+                        ? "bg-primary text-white shadow-sm"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    )}
+                  >
+                    <Camera size={13} />
+                    <span>{locale === "en" ? "Photos" : "Foto"}</span>
+                    <span className="text-[11px] opacity-80">
+                      ({gallery.filter((i) => !isVideoItem(i) || (i.photos && i.photos.length > 0)).length})
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => setGalleryFilter("video")}
+                    className={clsx(
+                      "flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer",
+                      galleryFilter === "video"
+                        ? "bg-primary text-white shadow-sm"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    )}
+                  >
+                    <Video size={13} />
+                    <span>{locale === "en" ? "Videos" : "Video"}</span>
+                    <span className="text-[11px] opacity-80">
+                      ({gallery.filter((i) => isVideoItem(i)).length})
+                    </span>
+                  </button>
+                </div>
+
+                {filteredGallery.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredGallery.map((item) => (
+                      <ArticleCard
+                        key={item.id}
+                        article={item}
+                        badge="Galeri"
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState tab="gallery" t={t} />
+                )}
+              </div>
+            )}
+          </div>
+
+        </div>
+      </section>
+    </>
   );
 }
 

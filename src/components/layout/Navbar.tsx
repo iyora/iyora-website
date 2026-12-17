@@ -3,8 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
-import { Menu, X, ChevronDown, ArrowRight, Info, Users, Mail, Calendar, LayoutDashboard, Trophy } from "lucide-react";
+import { Menu, X, ChevronDown, ArrowRight, Info, Users, Mail, Calendar, LayoutDashboard, Trophy, BadgeCheck } from "lucide-react";
 import clsx from "clsx";
 import type { NewsPreviewData, CompetitionData } from "@/lib/supabase";
 import { getValidEventRegistrationUrl } from "@/lib/supabase";
@@ -128,6 +129,7 @@ interface NavbarProps {
 export default function Navbar({ newsPreview, competitions }: NavbarProps) {
   const t = useTranslations("nav");
   const locale = useLocale();
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -180,68 +182,117 @@ export default function Navbar({ newsPreview, competitions }: NavbarProps) {
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinkClass = clsx(
-    "whitespace-nowrap text-[13px] 2xl:text-sm font-medium transition-colors duration-200 hover:opacity-80",
-    scrolled || mobileOpen ? "text-gray-800" : "text-white"
-  );
+  // Detail news/newsletter pages start with a light background, so keep the floating pill solid there.
+  const isLightTopPage = /^\/(id|en)\/(news|newsletter)\/[^/]+/.test(pathname || "");
+  const solidSurface = scrolled || mobileOpen || isLightTopPage;
 
   const href = (path: string) => `/${locale}${path}`;
+
+  const isActive = (path: string) => {
+    const target = href(path);
+    if (path === "/") return pathname === target || pathname === `/${locale}`;
+    return pathname?.startsWith(target) ?? false;
+  };
+
+  const navLinkClass = (active = false) =>
+    clsx(
+      "whitespace-nowrap text-xs 2xl:text-[13px] font-medium px-2 py-1 rounded-full transition-all duration-200",
+      solidSurface
+        ? active
+          ? "bg-primary/10 text-primary font-semibold"
+          : "text-gray-700 hover:text-primary hover:bg-primary/5"
+        : active
+          ? "bg-white/22 text-white font-semibold shadow-sm"
+          : "text-white/95 hover:text-white hover:bg-white/15"
+    );
 
   return (
     <nav
       className={clsx(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-        scrolled
-          ? "bg-white shadow-md shadow-black/5"
-          : "bg-transparent"
+        "fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none transition-all duration-300 ease-out",
+        scrolled ? "pt-1.5 sm:pt-2" : "pt-2.5 sm:pt-3"
       )}
     >
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href={href("/")} className="flex-shrink-0">
-          <Image
-            src="https://res.cloudinary.com/dvcufsiy1/image/upload/v1782429397/IYORA_BRAND_GUIDELINE_a6kwif.png"
-            alt="IYORA"
-            width={140}
-            height={40}
-            priority
-            className={clsx(
-              "object-contain h-7 md:h-10 w-auto transition-all duration-300",
-              !scrolled && "brightness-0 invert"
-            )}
-          />
-        </Link>
-
-        <div className="ml-6 hidden xl:flex items-center gap-[1.1rem] 2xl:gap-6">
-          <Link href={href("/")} className={navLinkClass}>
-            {t("home")}
-          </Link>
-
-          <div
-            className="relative"
-            onMouseEnter={openDropdown}
-            onMouseLeave={scheduleClose}
-          >
-            <Link
-              href={href("/competitions")}
-              onClick={() => setDropdownOpen(false)}
-              className={clsx(
-                navLinkClass,
-                "flex items-center gap-1 cursor-pointer"
-              )}
-            >
-              {t("competitions")}
-              <ChevronDown
-                size={14}
+      <div
+        className={clsx(
+          "w-full xl:w-fit max-w-6xl mx-auto pointer-events-auto rounded-2xl xl:rounded-full origin-top transition-all duration-300 ease-out",
+          scrolled && !mobileOpen ? "scale-[0.96] sm:scale-[0.93]" : "scale-100",
+          solidSurface
+            ? "bg-white/92 backdrop-blur-xl border border-primary/15 shadow-[0_12px_32px_-10px_rgba(102,68,155,0.22),0_4px_12px_-4px_rgba(0,0,0,0.08)]"
+            : "bg-white/14 backdrop-blur-xl border border-white/30 shadow-[0_12px_32px_-10px_rgba(20,10,55,0.42),inset_0_1px_0_0_rgba(255,255,255,0.28)]"
+        )}
+      >
+        <div
+          className={clsx(
+            "flex items-center justify-between transition-all duration-300 ease-out",
+            scrolled
+              ? "px-3 sm:px-3.5 h-9 sm:h-10 gap-1.5 xl:gap-3.5 2xl:gap-5"
+              : "px-3.5 sm:px-4 h-11 sm:h-12 gap-2 xl:gap-5 2xl:gap-7"
+          )}
+        >
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <Link href={href("/")} className="flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-lg">
+              <Image
+                src="https://res.cloudinary.com/dvcufsiy1/image/upload/v1782429397/IYORA_BRAND_GUIDELINE_a6kwif.png"
+                alt="IYORA"
+                width={140}
+                height={40}
+                priority
                 className={clsx(
-                  "transition-transform duration-200",
-                  dropdownOpen && "rotate-180"
+                  "object-contain w-auto transition-all duration-300 ease-out",
+                  scrolled ? "h-5 md:h-6" : "h-6 md:h-7",
+                  !solidSurface ? "brightness-0 invert" : ""
                 )}
               />
             </Link>
+
+            <Link
+              href={href("/kurasi")}
+              className={clsx(
+                "inline-flex items-center justify-center w-5 h-5 rounded-full transition-all duration-200",
+                solidSurface
+                  ? "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/15"
+                  : "bg-white/18 text-white border border-white/30 hover:bg-white/28 shadow-sm"
+              )}
+              aria-label={locale === "en" ? "Official Verified" : "Terverifikasi Resmi"}
+              title={locale === "en" ? "Official Verified" : "Terverifikasi Resmi"}
+            >
+              <BadgeCheck size={11} className={solidSurface ? "text-teal-dark" : "text-teal-light"} />
+            </Link>
+          </div>
+
+          <div className="hidden xl:flex items-center gap-0.5 2xl:gap-1">
+            <Link href={href("/")} className={navLinkClass(isActive("/"))}>
+              {t("home")}
+            </Link>
+
+            <div
+              className="relative"
+              onMouseEnter={openDropdown}
+              onMouseLeave={scheduleClose}
+            >
+              <Link
+                href={href("/competitions")}
+                onClick={() => setDropdownOpen(false)}
+                className={clsx(
+                  navLinkClass(isActive("/competitions") || isActive("/winners")),
+                  "flex items-center gap-1 cursor-pointer"
+                )}
+              >
+                <span>{t("competitions")}</span>
+                <ChevronDown
+                  size={14}
+                  className={clsx(
+                    "transition-transform duration-200",
+                    dropdownOpen && "rotate-180"
+                  )}
+                />
+              </Link>
 
             <div
               className={clsx(
@@ -303,22 +354,22 @@ export default function Navbar({ newsPreview, competitions }: NavbarProps) {
             </div>
           </div>
 
-          <Link href={href("/calendar")} className={navLinkClass}>
+          <Link href={href("/calendar")} className={navLinkClass(isActive("/calendar"))}>
             {t("calendar")}
           </Link>
 
-          <Link href={href("/gallery/photo")} className={navLinkClass}>
+          <Link href={href("/gallery/photo")} className={navLinkClass(isActive("/gallery"))}>
             {t("gallery")}
           </Link>
 
-          <Link href={href("/newsletter")} className={navLinkClass}>
+          <Link href={href("/newsletter")} className={navLinkClass(isActive("/newsletter"))}>
             {t("newsletter")}
           </Link>
-          <Link href={href("/partners")} className={navLinkClass}>
+          <Link href={href("/partners")} className={navLinkClass(isActive("/partners"))}>
             {t("partners")}
           </Link>
 
-          <Link href={href("/news")} className={navLinkClass}>
+          <Link href={href("/news")} className={navLinkClass(isActive("/news"))}>
             {t("news")}
           </Link>
 
@@ -331,7 +382,7 @@ export default function Navbar({ newsPreview, competitions }: NavbarProps) {
               href={href("/about")}
               onClick={() => setAboutDropdownOpen(false)}
               className={clsx(
-                navLinkClass,
+                navLinkClass(isActive("/about") || isActive("/team") || isActive("/contact")),
                 "flex items-center gap-1 cursor-pointer"
               )}
             >
@@ -381,7 +432,7 @@ export default function Navbar({ newsPreview, competitions }: NavbarProps) {
             </div>
           </div>
 
-          <Link href={href("/faq")} className={navLinkClass}>
+          <Link href={href("/faq")} className={navLinkClass(isActive("/faq"))}>
             {t("faq")}
           </Link>
 
@@ -389,10 +440,10 @@ export default function Navbar({ newsPreview, competitions }: NavbarProps) {
           <Link
             href={`/${otherLocale}`}
             className={clsx(
-              "text-xs font-bold px-3 py-1.5 rounded-full border transition-all duration-200",
-              scrolled
-                ? "border-gray-300 text-gray-700 hover:border-primary hover:text-primary"
-                : "border-white/60 text-white hover:border-white hover:bg-white/10"
+              "text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all duration-200",
+              solidSurface
+                ? "border-gray-200 bg-gray-50/80 text-gray-700 hover:border-primary hover:text-primary"
+                : "border-white/45 bg-white/10 text-white hover:border-white hover:bg-white/20"
             )}
           >
             {otherLocale.toUpperCase()}
@@ -404,31 +455,39 @@ export default function Navbar({ newsPreview, competitions }: NavbarProps) {
             target="_blank"
             rel="noopener noreferrer"
             className={clsx(
-              "inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full transition-all duration-200",
-              scrolled
-                ? "bg-primary text-white hover:opacity-90"
-                : "bg-white text-primary hover:bg-white/90"
+              "inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full transition-all duration-200 hover:-translate-y-0.5",
+              solidSurface
+                ? "bg-primary text-white shadow-md shadow-primary/25 hover:opacity-95"
+                : "bg-white text-primary shadow-md shadow-black/15 hover:bg-white/95"
             )}
           >
-            <LayoutDashboard size={14} />
+            <LayoutDashboard size={12} />
             DASHBOARD
           </a>
         </div>
 
         {/* Mobile hamburger */}
-        <button
-          className={clsx("xl:hidden p-2 rounded-lg", navLinkClass)}
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="xl:hidden flex items-center">
+          <button
+            className={clsx(
+              "p-1.5 rounded-full transition-colors",
+              solidSurface
+                ? "text-gray-800 hover:bg-gray-100"
+                : "text-white hover:bg-white/15"
+            )}
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle menu"
+          >
+            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+          </button>
+        </div>
+        </div>
       </div>
 
       {/* Mobile overlay */}
       {mobileOpen && (
-        <div className="xl:hidden bg-white border-t border-gray-100 shadow-lg">
-          <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-1">
+        <div className="max-w-7xl mx-auto mt-2.5 pointer-events-auto xl:hidden bg-white/95 backdrop-blur-xl rounded-2xl border border-gray-200/80 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.22)] max-h-[calc(100vh-5.5rem)] overflow-y-auto">
+          <div className="px-5 py-4 flex flex-col gap-1">
             <Link
               href={href("/")}
               className="py-3 text-gray-800 font-medium border-b border-gray-50 hover:text-primary transition-colors"
@@ -569,7 +628,7 @@ export default function Navbar({ newsPreview, competitions }: NavbarProps) {
             >
               {t("faq")}
             </Link>
-            <div className="pt-3 flex items-center gap-3">
+            <div className="pt-3 flex flex-wrap items-center gap-3">
               <a
                 href="https://dashboard.iyora.or.id/"
                 target="_blank"

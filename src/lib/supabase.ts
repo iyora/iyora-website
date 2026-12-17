@@ -1775,3 +1775,234 @@ export async function fetchSiteStats(): Promise<StatistikSitus> {
   }
   return STATISTIK_CADANGAN;
 }
+
+export interface CompetitionFeePackage {
+  id?: string;
+  name: string;
+  price: number;
+  mode: string;
+  origin: "indonesian" | "international" | string;
+  priceMode?: string;
+  benefits: string[];
+  minMembers?: number | null;
+  maxMembers?: number | null;
+}
+
+export interface CompetitionSubjectItem {
+  name: string;
+  description?: string;
+  levels: string[];
+}
+
+export interface CompetitionDetailData extends CompetitionData {
+  description: string | null;
+  objectives: string[];
+  subjects: CompetitionSubjectItem[];
+  educationLevels: string[];
+  participationMode: string | null;
+  locationOnline: string | null;
+  locationOffline: string | null;
+  contactEmail: string | null;
+  contactWhatsapp: string | null;
+  keyDates: CompetitionTimelineMilestone[];
+  detailedTimeline: CompetitionTimelineMilestone[];
+  packages: CompetitionFeePackage[];
+  awards: { name: string; description?: string; minScore?: string; maxScore?: string }[];
+}
+
+function parseBenefits(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((x) => String(x || "").trim()).filter(Boolean);
+  }
+  if (typeof raw === "string") {
+    return raw.split("|").map((x) => x.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+/**
+ * Fetches rich event detail (explanation, timeline, registration fees) for `/competitions/[slug]`
+ * from the Dashboard Public v1 API, falling back to `fetchCompetitionsData()`.
+ */
+export async function fetchCompetitionDetail(
+  slug: string,
+  locale: string = "id"
+): Promise<CompetitionDetailData | null> {
+  const all = await fetchCompetitionsData();
+  const normalized = slug.toLowerCase().trim();
+  const base = all.find(
+    (c) => c.slug.toLowerCase() === normalized || c.shortName.toLowerCase() === normalized
+  );
+  if (!base) return null;
+
+  const lang = locale === "en" ? "en" : "id";
+  const dashboardUrl = (process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://dashboard.iyora.or.id").replace(/\/$/, "");
+  const fallbackApi = (process.env.IYSA_PUBLIC_API || "https://api-dashboard.iysa.or.id/api/public/v1").replace(/\/$/, "");
+  const endpoints = [
+    `${dashboardUrl}/api/public/v1/${encodeURIComponent(base.shortName)}?sections=identitas,pendaftaran,timeline,jadwal_kegiatan,awards,syllabus&bahasa=${lang}`,
+    `${fallbackApi}/${encodeURIComponent(base.shortName)}?sections=identitas,pendaftaran,timeline,jadwal_kegiatan,awards,syllabus&bahasa=${lang}`,
+  ];
+
+  let sections: any[] = [];
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        headers: DASHBOARD_ORG_HEADERS,
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.data?.sections) && json.data.sections.length > 0) {
+          sections = json.data.sections;
+          break;
+        }
+      }
+    } catch {
+      // Try next endpoint
+    }
+  }
+
+  const byKey = new Map(sections.map((s: any) => [s.key, s.isi]));
+  const identitas = (byKey.get("identitas") ?? {}) as Record<string, any>;
+  const pendaftaran = (byKey.get("pendaftaran") ?? {}) as Record<string, any>;
+  const jadwalRaw = byKey.get("jadwal_kegiatan");
+  const timelineRaw = byKey.get("timeline");
+  const awardsRaw = byKey.get("awards");
+  const syllabusRaw = byKey.get("syllabus");
+
+  const keyDates: CompetitionTimelineMilestone[] = Array.isArray(jadwalRaw) ? jadwalRaw : [];
+  const detailedTimeline: CompetitionTimelineMilestone[] = Array.isArray(timelineRaw)
+    ? timelineRaw
+    : (base.timeline ?? []);
+
+  const defaultLevelLabels: Record<string, Record<"id" | "en", string>> = {
+    elementary: { id: "SD", en: "Elementary" },
+    junior_high: { id: "SMP", en: "Junior High" },
+    senior_high: { id: "SMA", en: "Senior High" },
+    university: { id: "Perguruan Tinggi", en: "University" },
+  };
+  const levelOrder = ["elementary", "junior_high", "senior_high", "university"];
+  const jenjangKeys: string[] = Array.isArray(pendaftaran.jenjang) ? pendaftaran.jenjang : [];
+  const jenjangLabels = pendaftaran.jenjang_label?.[lang] ?? pendaftaran.jenjang_label?.id ?? {};
+  const formatLevelLabel = (key: string) => {
+    const raw = jenjangLabels[key] || defaultLevelLabels[key]?.[lang] || key;
+    return String(raw).replace(/\s+School$/i, "").trim();
+  };
+
+  // Map per-subject education levels from `syllabus`
+  const syllabusItems: any[] = Array.isArray(syllabusRaw) ? syllabusRaw : [];
+  const levelsBySubject = new Map<string, Set<string>>();
+  const allSyllabusLevels = new Set<string>();
+  for (const item of syllabusItems) {
+    const subj = String(item?.subject || "").trim();
+    const lvl = String(item?.level || "").trim().toLowerCase();
+    if (!subj || !lvl) continue;
+    allSyllabusLevels.add(lvl);
+    const key = subj.toLowerCase();
+    if (!levelsBySubject.has(key)) levelsBySubject.set(key, new Set());
+    levelsBySubject.get(key)!.add(lvl);
+  }
+
+  const sortLevelKeys = (keys: Iterable<string>) =>
+    [...new Set(keys)].sort((a, b) => {
+      const ia = levelOrder.indexOf(a);
+      const ib = levelOrder.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+
+  const resolvedLevelKeys = allSyllabusLevels.size > 0
+    ? sortLevelKeys(allSyllabusLevels)
+    : sortLevelKeys(jenjangKeys);
+
+  const educationLevels = resolvedLevelKeys.map(formatLevelLabel).filter(Boolean);
+
+  const rawPakets: any[] =
+    Array.isArray(pendaftaran.paket) && pendaftaran.paket.length > 0
+      ? pendaftaran.paket
+      : Array.isArray(identitas.paket)
+        ? identitas.paket
+        : [];
+
+  const packages: CompetitionFeePackage[] = rawPakets
+    .map((p: any) => ({
+      id: p.id ? String(p.id) : undefined,
+      name: String(p.nama || "").trim(),
+      price: Number(p.harga) || 0,
+      mode: String(p.moda || "").toLowerCase(),
+      origin: String(p.asal || "").toLowerCase(),
+      priceMode: p.mode_harga ? String(p.mode_harga) : undefined,
+      benefits: parseBenefits(p.manfaat),
+      minMembers: p.min_anggota != null ? Number(p.min_anggota) : null,
+      maxMembers: p.maks_anggota != null ? Number(p.maks_anggota) : null,
+    }))
+    .filter((p) => p.name);
+
+  const rawSubjects: any[] = Array.isArray(identitas.kategori) ? identitas.kategori : [];
+  const subjectNamesSeen = new Set<string>();
+  const subjects: CompetitionSubjectItem[] = [];
+
+  for (const k of rawSubjects) {
+    const name = String(k.nama || "").trim();
+    if (!name || subjectNamesSeen.has(name.toLowerCase())) continue;
+    subjectNamesSeen.add(name.toLowerCase());
+    const subjKeys = levelsBySubject.get(name.toLowerCase());
+    const levels = subjKeys && subjKeys.size > 0
+      ? sortLevelKeys(subjKeys).map(formatLevelLabel)
+      : educationLevels;
+    subjects.push({
+      name,
+      description: k.keterangan ? String(k.keterangan).trim() : undefined,
+      levels,
+    });
+  }
+
+  if (subjects.length === 0 && levelsBySubject.size > 0) {
+    for (const item of syllabusItems) {
+      const name = String(item?.subject || "").trim();
+      if (!name || subjectNamesSeen.has(name.toLowerCase())) continue;
+      subjectNamesSeen.add(name.toLowerCase());
+      const subjKeys = levelsBySubject.get(name.toLowerCase());
+      subjects.push({
+        name,
+        levels: subjKeys ? sortLevelKeys(subjKeys).map(formatLevelLabel) : educationLevels,
+      });
+    }
+  }
+
+  const rawTujuan = typeof identitas.tujuan === "string" ? identitas.tujuan : "";
+  const objectives = rawTujuan
+    .split("|")
+    .map((x: string) => x.trim())
+    .filter(Boolean);
+
+  const awards = Array.isArray(awardsRaw)
+    ? awardsRaw.map((a: any) => ({
+        name: String(a.nama || "").trim(),
+        description: a.keterangan ? String(a.keterangan).trim() : undefined,
+        minScore: a.nilai_min != null ? String(a.nilai_min) : undefined,
+        maxScore: a.nilai_maks != null ? String(a.nilai_maks) : undefined,
+      })).filter((a) => a.name)
+    : [];
+
+  return {
+    ...base,
+    name: identitas.nama ? String(identitas.nama).replace(/\s+\d{4}$/, "").trim() : base.name,
+    year: identitas.tahun ? Number(identitas.tahun) || base.year : base.year,
+    logoUrl: identitas.logo || base.logoUrl,
+    bannerUrl: identitas.banner || base.bannerUrl,
+    description: typeof identitas.latar === "string" && identitas.latar.trim() ? identitas.latar.trim() : null,
+    objectives,
+    subjects,
+    educationLevels,
+    participationMode: pendaftaran.moda ? String(pendaftaran.moda) : null,
+    locationOnline: identitas.lokasi?.daring ? String(identitas.lokasi.daring) : null,
+    locationOffline: identitas.lokasi?.luring ? String(identitas.lokasi.luring) : null,
+    contactEmail: identitas.kontak?.surel ? String(identitas.kontak.surel) : null,
+    contactWhatsapp: identitas.kontak?.whatsapp ? String(identitas.kontak.whatsapp) : null,
+    keyDates,
+    detailedTimeline,
+    packages,
+    awards,
+  };
+}

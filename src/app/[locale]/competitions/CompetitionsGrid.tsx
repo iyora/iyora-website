@@ -245,7 +245,12 @@ export default function CompetitionsGrid({ competitions }: Props) {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <h3 className={`text-xl font-extrabold ${(isOpen || isComing) ? "text-white" : "text-primary"}`}>
-                          {comp.shortName}
+                          <Link
+                            href={`/${locale}/competitions/${comp.slug}`}
+                            className="after:absolute after:inset-0 focus:outline-none"
+                          >
+                            {comp.shortName}
+                          </Link>
                         </h3>
                         <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
                           isOpen
@@ -289,20 +294,23 @@ export default function CompetitionsGrid({ competitions }: Props) {
                 </div>
 
                 {/* Footer CTA - Always aligned at the bottom */}
-                {isOpen && (
-                  <div className="pt-2 mt-auto">
-                    <div className="flex gap-2">
+                <div className="pt-2 mt-auto">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-xs font-bold ${(isOpen || isComing) ? "text-teal-200" : "text-primary"}`}>
+                      {locale === "id" ? "Detail, Timeline & Biaya →" : "Details, Timeline & Fee →"}
+                    </span>
+                    {isOpen && (
                       <a
                         href={regUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 text-center py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-md bg-white text-[#1a0f30] hover:bg-white/95 hover:text-[#66449b] hover:shadow-lg active:scale-98"
+                        className="relative z-20 px-4 py-2 rounded-xl font-bold text-xs transition-all duration-200 shadow-md bg-white text-[#1a0f30] hover:bg-white/95 hover:text-[#66449b] hover:shadow-lg active:scale-98"
                       >
-                        {locale === "id" ? "Daftar Sekarang →" : "Register Now →"}
+                        {locale === "id" ? "Daftar →" : "Register →"}
                       </a>
-                    </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
             </div>
           );

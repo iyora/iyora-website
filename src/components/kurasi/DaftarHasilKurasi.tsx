@@ -14,7 +14,7 @@ export function Bintang({ n, ukuran = 20 }: { n: number; ukuran?: number }) {
   return (
     <span className="inline-flex items-center gap-1" aria-label={`${n}`}>
       {Array.from({ length: n }).map((_, i) => (
-        <Star key={i} size={ukuran} className="fill-amber-400 text-amber-400 drop-shadow-2xs" />
+        <Star key={i} size={ukuran} className="fill-amber-300 text-amber-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.22)]" />
       ))}
     </span>
   );
@@ -67,35 +67,60 @@ export default function DaftarHasilKurasi({ hasil, penyaring = false }: { hasil:
             </h3>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {daftar.map((h) => (
-                <li key={`${h.akronim}-${h.tahun}`} className="flex flex-col rounded-2xl border border-purple-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                  <div className="min-w-0">
-                    <p className="text-xl font-extrabold text-gray-900">{h.akronim} {h.tahun}</p>
-                    <p className="mt-0.5 text-[13px] leading-snug text-gray-500">{h.nama}</p>
+                <li
+                  key={`${h.akronim}-${h.tahun}`}
+                  className="gradient-hero relative overflow-hidden flex flex-col rounded-2xl border border-white/25 p-5 text-white shadow-md shadow-primary/15 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/25"
+                >
+                  {/* Decorative subtle glow matching website theme */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-white/12 blur-xl"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/20"
+                  />
+
+                  <div className="relative z-10 flex flex-1 flex-col">
+                    <div className="min-w-0">
+                      <p className="text-xl font-extrabold text-white tracking-tight">{h.akronim} {h.tahun}</p>
+                      <p className="mt-0.5 text-[13px] leading-snug text-white/85">{h.nama}</p>
+                    </div>
+                    <dl className="mt-4 grid grid-cols-2 items-center gap-3 rounded-xl border border-white/22 bg-white/14 backdrop-blur-md p-3.5 text-[13px]">
+                      <div>
+                        <dt className="text-[11px] font-bold uppercase tracking-wide text-white/80">{t("hasil_predikat")}</dt>
+                        <dd className="mt-0.5 font-extrabold text-white">{t("hasil_bintang", { n: h.bintang })}</dd>
+                      </div>
+                      <div className="flex items-center justify-end sm:justify-start">
+                        <Bintang n={h.bintang} ukuran={22} />
+                      </div>
+                    </dl>
+                    {h.selesai && <p className="mt-3 text-xs text-white/80">{t("hasil_selesai", { tgl: tgl(h.selesai) })}</p>}
+                    {(h.dokumen || h.situs) && (
+                      <div className="mt-auto flex flex-wrap gap-2 pt-4 text-xs font-semibold">
+                        {h.dokumen && (
+                          <a
+                            href={h.dokumen}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-white transition hover:bg-white/25"
+                          >
+                            <FolderOpen size={13} />{t("hasil_dokumen")}
+                          </a>
+                        )}
+                        {h.situs && (
+                          <a
+                            href={h.situs}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-bold text-primary shadow-sm transition hover:bg-white/90"
+                          >
+                            <ExternalLink size={13} />{t("hasil_situs")}
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <dl className="mt-4 grid grid-cols-2 items-center gap-3 rounded-xl bg-purple-50/60 p-3.5 text-[13px]">
-                    <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-wide text-purple-700">{t("hasil_predikat")}</dt>
-                      <dd className="mt-0.5 font-bold text-gray-900">{t("hasil_bintang", { n: h.bintang })}</dd>
-                    </div>
-                    <div className="flex items-center">
-                      <Bintang n={h.bintang} ukuran={22} />
-                    </div>
-                  </dl>
-                  {h.selesai && <p className="mt-3 text-xs text-gray-400">{t("hasil_selesai", { tgl: tgl(h.selesai) })}</p>}
-                  {(h.dokumen || h.situs) && (
-                    <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs font-semibold">
-                      {h.dokumen && (
-                        <a href={h.dokumen} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                          <FolderOpen size={13} />{t("hasil_dokumen")}
-                        </a>
-                      )}
-                      {h.situs && (
-                        <a href={h.situs} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-teal-700 hover:underline">
-                          <ExternalLink size={13} />{t("hasil_situs")}
-                        </a>
-                      )}
-                    </div>
-                  )}
                 </li>
               ))}
             </ul>

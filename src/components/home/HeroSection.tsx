@@ -5,7 +5,8 @@ import { useLocale } from "next-intl";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
+import FotoGradasi from "./FotoGradasi";
 
 const PARTICLES = [
   { x: "10%", y: "20%", size: 120, opacity: 0.06, duration: 8 },
@@ -38,6 +39,44 @@ export default function HeroSection() {
 
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      hero.style.setProperty("--p", "0");
+      return;
+    }
+
+    const arah = -1;
+    let antrean = 0;
+
+    const hitung = () => {
+      antrean = 0;
+      const yScroll = window.scrollY || 0;
+      const p = Math.max(0, Math.min(1, yScroll / Math.max(120, hero.offsetHeight * 0.5)));
+      hero.style.setProperty("--p", p.toFixed(4));
+      hero.querySelectorAll<HTMLElement>("[data-s]").forEach((el) => {
+        const s = Number(el.dataset.s ?? "0");
+        const y = yScroll * s * arah;
+        el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+      });
+    };
+
+    const jadwalkan = () => {
+      if (!antrean) antrean = window.requestAnimationFrame(hitung);
+    };
+
+    jadwalkan();
+    window.addEventListener("scroll", jadwalkan, { passive: true });
+    window.addEventListener("resize", jadwalkan);
+    return () => {
+      if (antrean) window.cancelAnimationFrame(antrean);
+      window.removeEventListener("scroll", jadwalkan);
+      window.removeEventListener("resize", jadwalkan);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -48,32 +87,46 @@ export default function HeroSection() {
   }, [subheadlines.length]);
 
   return (
-    <section className="gradient-hero relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-24">
+    <section
+      ref={heroRef}
+      className="gradient-hero relative z-10 min-h-screen flex flex-col items-center justify-center overflow-hidden pt-24"
+      style={{
+        "--p": "0",
+        borderRadius: "0 0 50% 50% / 0 0 calc(var(--p, 0) * 200px) calc(var(--p, 0) * 200px)",
+      } as CSSProperties}
+    >
+      {/* === foto gradasi (hapus baris <FotoGradasi /> di bawah jika tidak sesuai) === */}
+      <div className="pointer-events-none absolute -top-[45%] -bottom-[45%] inset-x-0 will-change-transform" data-s="0.22">
+        <FotoGradasi />
+      </div>
+
       {/* Decorative particles */}
-      {PARTICLES.map((p, i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full"
-          style={{
-            left: p.x,
-            top: p.y,
-            width: p.size,
-            height: p.size,
-            backgroundColor: "white",
-            opacity: p.opacity,
-          }}
-          animate={{ y: [0, -20, 0], scale: [1, 1.05, 1] }}
-          transition={{
-            duration: p.duration,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: i * 0.5,
-          }}
-        />
-      ))}
+      <div className="pointer-events-none absolute -top-[45%] -bottom-[45%] inset-x-0 will-change-transform" data-s="0.14">
+        {PARTICLES.map((p, i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              left: p.x,
+              top: p.y,
+              width: p.size,
+              height: p.size,
+              backgroundColor: "white",
+              opacity: p.opacity,
+            }}
+            animate={{ y: [0, -20, 0], scale: [1, 1.05, 1] }}
+            transition={{
+              duration: p.duration,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: i * 0.5,
+            }}
+          />
+        ))}
+      </div>
 
       {/* Main content */}
-      <div className="relative z-10 text-center text-white px-6 max-w-4xl mx-auto pb-20 sm:pb-0">
+      <div className="relative z-10 text-center text-white px-6 max-w-4xl mx-auto pb-20 sm:pb-0 will-change-transform" data-s="0.06">
         <motion.div
           custom={0}
           variants={fadeUp}

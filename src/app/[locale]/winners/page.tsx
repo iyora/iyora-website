@@ -5,6 +5,7 @@ import {
   fetchWinnersData,
   fetchWinnerAnnouncements,
   fetchWinnerStats,
+  fetchCompetitionsData,
 } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -32,11 +33,21 @@ export async function generateMetadata({
 }
 
 export default async function WinnersPage() {
-  const [winners, announcements] = await Promise.all([
+  const [winners, announcements, competitions] = await Promise.all([
     fetchWinnersData(),
     fetchWinnerAnnouncements(),
+    fetchCompetitionsData(),
   ]);
   const stats = await fetchWinnerStats(winners);
+
+  const eventBanners: Record<string, string> = {};
+  for (const comp of competitions) {
+    if (!comp.bannerUrl) continue;
+    const codeKey = comp.shortName?.trim().toUpperCase();
+    const slugKey = comp.slug?.trim().toUpperCase();
+    if (codeKey && !eventBanners[codeKey]) eventBanners[codeKey] = comp.bannerUrl;
+    if (slugKey && !eventBanners[slugKey]) eventBanners[slugKey] = comp.bannerUrl;
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -44,7 +55,11 @@ export default async function WinnersPage() {
       <WinnersHero stats={stats} />
 
       {/* 3-Tier Interactive Winners Explorer: Card Tahun -> Card Event -> Daftar Pemenang */}
-      <WinnersExplorer initialWinners={winners} announcements={announcements} />
+      <WinnersExplorer
+        initialWinners={winners}
+        announcements={announcements}
+        eventBanners={eventBanners}
+      />
     </div>
   );
 }
