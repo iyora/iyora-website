@@ -8,6 +8,8 @@ import { useTranslations, useLocale } from "next-intl";
 import { LayoutGrid, Newspaper, Megaphone, FileText, Images, Camera, Video, Calendar, ArrowRight, ImageOff, ExternalLink, X } from "lucide-react";
 import clsx from "clsx";
 import type { NewsArticle, GalleryItem } from "@/lib/supabase";
+import type { PressReleaseDokumen } from "@/lib/pressRelease";
+import PressReleaseTahunan from "./PressReleaseTahunan";
 
 type TabKey = "all" | "news" | "announcements" | "press_release" | "gallery";
 
@@ -15,6 +17,7 @@ interface NewsTabsProps {
   news: NewsArticle[];
   announcements: NewsArticle[];
   pressRelease?: NewsArticle[];
+  pressReleaseDokumen?: PressReleaseDokumen[];
   gallery: GalleryItem[];
 }
 
@@ -145,7 +148,7 @@ function EmptyState({ tab, t }: { tab: TabKey; t: ReturnType<typeof useTranslati
 }
 
 /* ── Main Tabs Component ── */
-export default function NewsTabs({ news, announcements, pressRelease = [], gallery }: NewsTabsProps) {
+export default function NewsTabs({ news, announcements, pressRelease = [], pressReleaseDokumen = [], gallery }: NewsTabsProps) {
   const t = useTranslations("news_page");
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -379,16 +382,14 @@ export default function NewsTabs({ news, announcements, pressRelease = [], galle
 
           {/* Press Release Tab */}
           {activeTab === "press_release" && (
-            pressRelease.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {pressRelease.map((article) => (
-                  <ArticleCard
-                    key={article.id}
-                    article={article}
-                    badge="Siaran Pers"
-                  />
-                ))}
-              </div>
+            pressRelease.length + pressReleaseDokumen.length > 0 ? (
+              <PressReleaseTahunan
+                artikel={pressRelease}
+                dokumen={pressReleaseDokumen}
+                kartuArtikel={(article) => (
+                  <ArticleCard key={article.id} article={article} badge="Siaran Pers" />
+                )}
+              />
             ) : (
               <EmptyState tab="press_release" t={t} />
             )
