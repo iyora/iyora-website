@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useRef, type CSSProperties } from "react";
+import { useState, useEffect, useRef } from "react";
 import FotoGradasi from "./FotoGradasi";
 
 const PARTICLES = [
@@ -40,41 +40,65 @@ export default function HeroSection() {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const heroRef = useRef<HTMLElement>(null);
+  const curveRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const hero = heroRef.current;
+    const curve = curveRef.current;
     if (!hero) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      hero.style.setProperty("--p", "0");
+      if (curve) curve.style.transform = "scale3d(1, 0, 1)";
       return;
     }
 
     const arah = -1;
     let antrean = 0;
+    let heroHeight = hero.offsetHeight;
+    const layers = Array.from(hero.querySelectorAll<HTMLElement>("[data-s]")).map((el) => ({
+      el,
+      s: Number(el.dataset.s ?? "0"),
+    }));
+
+    const updateMetrics = () => {
+      heroHeight = hero.offsetHeight;
+    };
 
     const hitung = () => {
       antrean = 0;
       const yScroll = window.scrollY || 0;
-      const p = Math.max(0, Math.min(1, yScroll / Math.max(120, hero.offsetHeight * 0.5)));
-      hero.style.setProperty("--p", p.toFixed(4));
-      hero.querySelectorAll<HTMLElement>("[data-s]").forEach((el) => {
-        const s = Number(el.dataset.s ?? "0");
+      // Hindari kerja GPU berlebih jika hero sudah sepenuhnya terlewati
+      if (yScroll > heroHeight + 120) {
+        if (curve) curve.style.transform = "scale3d(1, 1, 1)";
+        return;
+      }
+
+      const p = Math.max(0, Math.min(1, yScroll / Math.max(120, heroHeight * 0.5)));
+      if (curve) {
+        curve.style.transform = `scale3d(1, ${p.toFixed(4)}, 1)`;
+      }
+      for (let i = 0; i < layers.length; i++) {
+        const { el, s } = layers[i];
         const y = yScroll * s * arah;
         el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-      });
+      }
     };
 
     const jadwalkan = () => {
       if (!antrean) antrean = window.requestAnimationFrame(hitung);
     };
 
-    jadwalkan();
+    const onResize = () => {
+      updateMetrics();
+      jadwalkan();
+    };
+
+    hitung();
     window.addEventListener("scroll", jadwalkan, { passive: true });
-    window.addEventListener("resize", jadwalkan);
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       if (antrean) window.cancelAnimationFrame(antrean);
       window.removeEventListener("scroll", jadwalkan);
-      window.removeEventListener("resize", jadwalkan);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -90,10 +114,6 @@ export default function HeroSection() {
     <section
       ref={heroRef}
       className="gradient-hero relative z-10 min-h-screen flex flex-col items-center justify-center overflow-hidden pt-24"
-      style={{
-        "--p": "0",
-        borderRadius: "0 0 50% 50% / 0 0 calc(var(--p, 0) * 200px) calc(var(--p, 0) * 200px)",
-      } as CSSProperties}
     >
       {/* === foto gradasi (hapus baris <FotoGradasi /> di bawah jika tidak sesuai) === */}
       <div className="pointer-events-none absolute -top-[45%] -bottom-[45%] inset-x-0 will-change-transform" data-s="0.22">
@@ -201,6 +221,18 @@ export default function HeroSection() {
           </Link>
         </motion.div>
       </div>
+
+      {/* Lengkungan bawah GPU-composited (tanpa repaint border-radius saat scroll) */}
+      <svg
+        ref={curveRef}
+        aria-hidden="true"
+        viewBox="0 0 1440 200"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute -bottom-px left-0 right-0 z-20 w-full h-[200px] will-change-transform"
+        style={{ transformOrigin: "bottom center", transform: "scale3d(1, 0, 1)" }}
+      >
+        <path d="M0,0 A720,200 0 0,0 1440,0 L1440,200 L0,200 Z" fill="#ffffff" />
+      </svg>
     </section>
   );
 }

@@ -1751,24 +1751,25 @@ export async function fetchNewsletterBySlug(slug: string, locale?: string): Prom
  */
 export async function fetchSiteStats(): Promise<StatistikSitus> {
   try {
-    const dashboardUrl =
-      process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://dashboard.iyora.or.id";
-    const res = await fetch(`${dashboardUrl}/api/public/stats`, {
-      next: { revalidate: 300 },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (res.ok) {
-      const json = await res.json();
-      const d = json?.data;
-      // Nol berarti hitungannya gagal, bukan pencapaian nol — pakai cadangan.
-      if (json?.ok && d && d.students > 0 && d.disciplines > 0) {
-        return {
-          disciplines: Number(d.disciplines),
-          countries:   Number(d.countries),
-          students:    Number(d.students),
-          medals:      Number(d.medals),
-        };
-      }
+    const winners = await fetchWinnersData();
+    if (winners.length > 0) {
+      const disciplines = new Set(
+        winners.map((w) => w.competition).filter(Boolean)
+      ).size;
+      const countries = new Set(
+        winners.map((w) => w.country || w.countryCode).filter(Boolean)
+      ).size;
+      const students = winners.length;
+      const medals = winners.filter((w) =>
+        /gold|silver|bronze|emas|perak|perunggu/i.test(w.medal || "")
+      ).length;
+
+      return {
+        disciplines: disciplines || STATISTIK_CADANGAN.disciplines,
+        countries: countries || STATISTIK_CADANGAN.countries,
+        students,
+        medals,
+      };
     }
   } catch {
     // jatuh ke cadangan

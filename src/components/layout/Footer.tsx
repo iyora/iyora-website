@@ -44,13 +44,8 @@ export default function Footer() {
 
   const aboutLinks = [
     { path: "/about", label: t("about") },
-    { path: "/about#vision", label: t("vision") },
     { path: "/team", label: t("team") },
     { path: "/partners", label: t("partners_label") },
-    { path: "/winners", label: t("winners_label") },
-    { path: "/kurasi", label: t("kurasi_label") },
-    { path: "/sk", label: t("sk_label") },
-    { path: "/newsletter", label: t("newsletter_label") },
     { path: "/faq", label: "FAQ" },
   ];
 

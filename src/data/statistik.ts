@@ -25,8 +25,8 @@ export interface StatistikSitus {
 }
 
 export const STATISTIK_CADANGAN: StatistikSitus = {
-  disciplines: 14,
-  countries: 8,
-  students: 708,
-  medals: 138,
+  disciplines: 7,
+  countries: 5,
+  students: 613,
+  medals: 611,
 };
