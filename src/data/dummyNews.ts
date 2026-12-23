@@ -111,6 +111,63 @@ We look forward to welcoming you again at the IYSA Olympiads next year, with gre
 
   // ── 2. NEWS / BERITA ──
   {
+    id: "news-wso-2024-dea-malela",
+    slug: "santri-sma-dea-malela-raih-7-medali-wso-2024-bali",
+    title: "Santri SMA Dea Malela Raih Penghargaan dalam Kompetisi Internasional World Science Olympiad di Bali",
+    title_en: "SMA Dea Malela Students Win Awards at the International World Science Olympiad in Bali",
+    category: "news",
+    photo: "/images/berita/wso-2024-dea-malela.jpg",
+    caption: "Santri PMI Dea Malela menyabet 7 medali (2 emas, 4 perak, 1 perunggu) di World Science Olympiad (WSO) 2024.",
+    caption_en: "PMI Dea Malela students won 7 medals (2 gold, 4 silver, 1 bronze) at the World Science Olympiad (WSO) 2024.",
+    content: `Santri SMA Dea Malela berhasil meraih penghargaan yang membanggakan dalam kompetisi World Science Olympiad (WSO) 2024 yang diselenggarakan di Bali Creative Industry Center, Denpasar, Bali, pada tanggal 8–9 November 2024. Pada kompetisi berskala internasional tersebut, santri PMI Dea Malela sukses menyabet 7 medali, yakni dua medali emas, empat medali perak, dan satu medali perunggu.
+
+Ketujuh medali tersebut merupakan hasil kerja keras tim Kimia, Biologi, dan Matematika yang masing-masing tim terdiri atas dua santri. Keseluruhan santri yang diikutkan dalam kompetisi tersebut berjumlah 14 orang, duduk di bangku kelas X dan XI.
+
+Pada bidang Kimia, medali emas diraih oleh tim Nuraisyah Azzahra dan Aozora Aruruqu Kemangdongan, sementara dua medali perak disabet oleh tim Fatimah Izz Zayani bersama Rukaiyah, serta Vivi Aviliani bersama Fatimah Az-Zahra Hasan. Pada bidang Biologi, medali emas diraih oleh tim Dilla Rizkia Esti Sabillah bersama Miftah Kurratul Aini, sedangkan dua medali perak diraih oleh tim Weed bersama Isnaini Roslhien Putri, serta tim Selzy Risqta Putri Adilia bersama Sella Desty Ardianti. Pada bidang Matematika, medali perunggu diraih oleh tim Meysi Kinako bersama Nabilla Auni Maulida.
+
+World Science Olympiad (WSO) 2024 merupakan ajang kompetisi yang menilai penguasaan ilmu pengetahuan peserta didik pada bidang Matematika, Biologi, Kimia, dan Fisika, diikuti siswa tingkat SMA/MA/SMK sederajat dari berbagai provinsi hingga mancanegara.`,
+    content_en: `Students of SMA Dea Malela won proud awards at the World Science Olympiad (WSO) 2024, held at the Bali Creative Industry Center, Denpasar, Bali, on 8–9 November 2024. At this international competition, students of PMI Dea Malela won 7 medals: two gold, four silver, and one bronze.
+
+The seven medals were earned by the Chemistry, Biology, and Mathematics teams, each made up of two students. In total, 14 students from grades X and XI took part.
+
+In Chemistry, the gold medal went to Nuraisyah Azzahra and Aozora Aruruqu Kemangdongan, while two silver medals went to Fatimah Izz Zayani with Rukaiyah, and Vivi Aviliani with Fatimah Az-Zahra Hasan. In Biology, the gold medal went to Dilla Rizkia Esti Sabillah with Miftah Kurratul Aini, and two silver medals went to Weed with Isnaini Roslhien Putri, and Selzy Risqta Putri Adilia with Sella Desty Ardianti. In Mathematics, the bronze medal went to Meysi Kinako with Nabilla Auni Maulida.
+
+The World Science Olympiad (WSO) 2024 assesses students' mastery of Mathematics, Biology, Chemistry, and Physics, and is open to senior high school students from provinces across Indonesia and abroad.`,
+    link: "https://www.deamalela.sch.id/berita/51/santri-sma-dea-malela-raih-penghargaan-dalam-kompetisi-internasional-world-science-olympiad-di-bali",
+    linkLabel: "Berita di Website PMI Dea Malela",
+    linkLabel_en: "News on the PMI Dea Malela Website",
+    publishedAt: "2026-12-23",
+    author: "IyoraOlympiade",
+  },
+  {
+    id: "news-wso-isif-2024-dhbs-bontang",
+    slug: "sma-it-dhbs-bontang-raih-emas-kompetisi-sains-internasional-bali",
+    title: "Bangga, SMA IT DHBS Bontang Raih Gold Medal di Kompetisi Sains Internasional",
+    title_en: "SMA IT DHBS Bontang Wins Gold Medals at International Science Competitions",
+    category: "news",
+    photo: "/images/berita/wso-isif-2024-dhbs-bontang.jpg",
+    caption: "Enam pelajar SMA IT Daarul Hikmah Boarding School (DHBS) Bontang meraih medali emas di WSO dan ISIF 2024 di Bali.",
+    caption_en: "Six students of SMA IT Daarul Hikmah Boarding School (DHBS) Bontang won gold medals at WSO and ISIF 2024 in Bali.",
+    content: `Enam pelajar SMA IT Daarul Hikmah Boarding School (DHBS) Bontang meraih medali emas dalam dua kompetisi sains internasional di Bali pada 5–9 November 2024. Kompetisi yang diselenggarakan Indonesian Young Scientist Association (IYSA) ini menjadi panggung unjuk prestasi bagi siswa berbakat dari berbagai negara.
+
+Faiz Ibnu Pajri dan Najwah Sri Rejeki berpartisipasi dalam World Science Olympiad (WSO) bidang Biologi, ajang yang menguji kemampuan analisis dan pengetahuan siswa melalui soal berstandar tinggi berbasis HOTS (Higher Order Thinking Skills), esai, serta video presentasi dalam bahasa Inggris. Empat pelajar lainnya, Muhammad Rasya Islami Pasha, Abi Sarwan, Iffah Masyfu'ah, dan AQB Aritmatik, berkompetisi di International Science and Invention Fair (ISIF).
+
+Dengan total 24 negara peserta, SMA IT DHBS menjadi satu-satunya sekolah dari Kota Bontang yang meraih medali emas di kedua ajang tersebut. "Prestasi ini membuktikan bahwa anak-anak Bontang mampu bersaing secara global," ujar Kepala Dinas Pendidikan dan Kebudayaan Kota Bontang, Bambang Cipto Mulyono.`,
+    content_en: `Six students of SMA IT Daarul Hikmah Boarding School (DHBS) Bontang won gold medals at two international science competitions in Bali on 5–9 November 2024. The competitions, organized by the Indonesian Young Scientist Association (IYSA), brought together talented students from many countries.
+
+Faiz Ibnu Pajri and Najwah Sri Rejeki took part in the World Science Olympiad (WSO) in Biology, which tests students' analysis and knowledge through high-standard HOTS (Higher Order Thinking Skills) questions, essays, and a video presentation in English. Four other students, Muhammad Rasya Islami Pasha, Abi Sarwan, Iffah Masyfu'ah, and AQB Aritmatik, competed at the International Science and Invention Fair (ISIF).
+
+With 24 participating countries, SMA IT DHBS was the only school from Bontang to win gold medals at both events. "This achievement proves that Bontang's students can compete globally," said Bambang Cipto Mulyono, Head of the Bontang City Education and Culture Office.`,
+    link: "https://eksposkaltim.com/berita-13872-bangga-sma-it-dhbs-bontang-raih-prestasi-di-kompetisi-sains-internasional.html",
+    linkLabel: "Berita di Ekspos Kaltim",
+    linkLabel_en: "News on Ekspos Kaltim",
+    link2: "https://jurnalborneo.com/raih-gold-medal-di-kompetisi-sains-internasional-pelajar-sma-it-dhbs-harumkan-kota-bontang/",
+    link2Label: "Berita di Jurnal Borneo",
+    link2Label_en: "News on Jurnal Borneo",
+    publishedAt: "2026-12-23",
+    author: "IyoraOlympiade",
+  },
+  {
     id: "news-1",
     slug: "pendaftaran-nybo-iybo-2026-resmi-dibuka",
     title: "National Youth Biology Olympiad Perdana dan International Youth Biology Olympiad ke-3 Sukses Terlaksana Secara Full Online",
