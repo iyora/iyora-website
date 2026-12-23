@@ -26,6 +26,8 @@ export interface DummyNewsItem {
   link5Label?: string;
   link5Label_en?: string;
   publishedAt: string;
+  /** Tahun kegiatan yang diberitakan (kartu per tahun di Latest News). Kosong = tahun publishedAt. */
+  tahun?: string;
   author?: string;
 }
 
@@ -112,6 +114,7 @@ We look forward to welcoming you again at the IYSA Olympiads next year, with gre
   // ── 2. NEWS / BERITA ──
   {
     id: "news-wso-2025-dea-malela",
+    tahun: "2025",
     slug: "santri-pmi-dea-malela-borong-14-medali-wso-2025",
     title: "Santri PMI Dea Malela Borong 14 Medali di World Science Olympiad 2025",
     title_en: "PMI Dea Malela Students Sweep 14 Medals at the World Science Olympiad 2025",
@@ -141,6 +144,7 @@ WSO 2025 carried the theme "Global Scientific Literacy for a Sustainable Future"
   },
   {
     id: "news-wso-2024-dea-malela",
+    tahun: "2024",
     slug: "santri-sma-dea-malela-raih-7-medali-wso-2024-bali",
     title: "Santri SMA Dea Malela Raih Penghargaan dalam Kompetisi Internasional World Science Olympiad di Bali",
     title_en: "SMA Dea Malela Students Win Awards at the International World Science Olympiad in Bali",
@@ -170,6 +174,7 @@ The World Science Olympiad (WSO) 2024 assesses students' mastery of Mathematics,
   },
   {
     id: "news-wso-isif-2024-dhbs-bontang",
+    tahun: "2024",
     slug: "sma-it-dhbs-bontang-raih-emas-kompetisi-sains-internasional-bali",
     title: "Bangga, SMA IT DHBS Bontang Raih Gold Medal di Kompetisi Sains Internasional",
     title_en: "SMA IT DHBS Bontang Wins Gold Medals at International Science Competitions",
@@ -198,6 +203,7 @@ With 24 participating countries, SMA IT DHBS was the only school from Bontang to
   },
   {
     id: "news-1",
+    tahun: "2026",
     slug: "pendaftaran-nybo-iybo-2026-resmi-dibuka",
     title: "National Youth Biology Olympiad Perdana dan International Youth Biology Olympiad ke-3 Sukses Terlaksana Secara Full Online",
     title_en: "The Inaugural National Youth Biology Olympiad and 3rd International Youth Biology Olympiad Successfully Held Full Online",
@@ -218,6 +224,7 @@ With 24 participating countries, SMA IT DHBS was the only school from Bontang to
   },
   {
     id: "news-2",
+    tahun: "2025",
     slug: "os2mn-2025-sukses-digelar",
     title: "OS2MN 2025 Sukses Digelar, Tampilkan Semangat Kompetisi Ilmiah Pelajar Madrasah Se-Indonesia",
     title_en: "OS2MN 2025 Successfully Held, Showcasing Scientific Spirit of Madrasah Students Across Indonesia",
@@ -568,6 +575,7 @@ export function getDummyNews(locale?: string) {
       external_link5: item.link5 || null,
       external_link5_label: isEn && item.link5Label_en ? item.link5Label_en : (item.link5Label || null),
       author: item.author || "IyoraOlympiad",
+      year: item.tahun || null,
     }));
 }
 

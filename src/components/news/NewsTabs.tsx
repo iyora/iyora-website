@@ -199,6 +199,11 @@ export default function NewsTabs({ news, announcements, pressRelease = [], press
     return true;
   });
 
+  const teksBerita = {
+    jumlah: (n: number) => `${n} ${locale === "en" ? (n === 1 ? "News" : "News") : "Berita"}`,
+    buka: (t: string) => (locale === "en" ? `Open ${t} News` : `Buka Berita ${t}`),
+  };
+
   const allTabCount = pressRelease.length + pressReleaseDokumen.length + news.length;
 
   return (
@@ -271,15 +276,13 @@ export default function NewsTabs({ news, announcements, pressRelease = [], press
                           {locale === "en" ? "View all news" : "Lihat semua berita"} <ArrowRight size={14} />
                         </Link>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {news.slice(0, 3).map((article) => (
-                          <ArticleCard
-                            key={article.id}
-                            article={article}
-                            badge="Berita"
-                          />
-                        ))}
-                      </div>
+                      <PressReleaseTahunan
+                  artikel={news}
+                  teks={teksBerita}
+                  kartuArtikel={(article) => (
+                    <ArticleCard key={article.id} article={article} badge="Berita" />
+                  )}
+                />
                     </div>
                   )}
                 </div>
@@ -291,15 +294,13 @@ export default function NewsTabs({ news, announcements, pressRelease = [], press
             {/* News Tab */}
             {activeTab === "news" && (
               news.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {news.map((article) => (
-                    <ArticleCard
-                      key={article.id}
-                      article={article}
-                      badge="Berita"
-                    />
-                  ))}
-                </div>
+                <PressReleaseTahunan
+                  artikel={news}
+                  teks={teksBerita}
+                  kartuArtikel={(article) => (
+                    <ArticleCard key={article.id} article={article} badge="Berita" />
+                  )}
+                />
               ) : (
                 <EmptyState tab="news" t={t} />
               )

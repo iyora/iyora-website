@@ -50,16 +50,28 @@ function KartuDokumen({ dok }: { dok: PressReleaseDokumen }) {
   );
 }
 
-/** Press release per tahun: ditampilkan sebagai card per tahun, klik untuk melihat isinya. */
-export default function PressReleaseTahunan({ artikel, dokumen, kartuArtikel }: {
+/** Press release / berita per tahun: ditampilkan sebagai card per tahun, klik untuk melihat isinya. */
+export interface TeksTahunan {
+  /** jumlah: (n) => "3 Siaran Pers" */
+  jumlah: (n: number) => string;
+  /** tombol kartu tahun: (t) => "Buka Siaran Pers 2025" */
+  buka: (t: string) => string;
+}
+
+export default function PressReleaseTahunan({ artikel, dokumen = [], kartuArtikel, teks }: {
   artikel: NewsArticle[];
-  dokumen: PressReleaseDokumen[];
+  dokumen?: PressReleaseDokumen[];
   kartuArtikel: (a: NewsArticle) => ReactNode;
+  teks?: TeksTahunan;
 }) {
   const en = useLocale() === "en";
+  const tx: TeksTahunan = teks ?? {
+    jumlah: (n) => `${n} ${en ? (n === 1 ? "Press Release" : "Press Releases") : "Siaran Pers"}`,
+    buka: (t) => (en ? `Open ${t} Press Releases` : `Buka Siaran Pers ${t}`),
+  };
   const [selectedYear, setSelectedYear] = useState<string | null>(null);
 
-  const tahunArtikel = (a: NewsArticle) => (a.published_at || a.created_at || "").slice(0, 4);
+  const tahunArtikel = (a: NewsArticle) => a.year || (a.published_at || a.created_at || "").slice(0, 4);
   const tahun = [...new Set([...dokumen.map((d) => d.tahun), ...artikel.map(tahunArtikel)])]
     .filter(Boolean)
     .sort()
@@ -88,7 +100,7 @@ export default function PressReleaseTahunan({ artikel, dokumen, kartuArtikel }: 
               {selectedYear}
             </span>
             <span className="text-xs font-semibold text-gray-500">
-              {total} {en ? (total === 1 ? "Press Release" : "Press Releases") : "Siaran Pers"}
+              {tx.jumlah(total)}
             </span>
           </div>
         </div>
@@ -149,7 +161,7 @@ export default function PressReleaseTahunan({ artikel, dokumen, kartuArtikel }: 
                   {en ? `Archive ${t}` : `Arsip ${t}`}
                 </span>
                 <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white text-primary shadow-sm">
-                  {total} {en ? (total === 1 ? "Release" : "Releases") : "Siaran Pers"}
+                  {tx.jumlah(total)}
                 </span>
               </div>
 
@@ -163,7 +175,7 @@ export default function PressReleaseTahunan({ artikel, dokumen, kartuArtikel }: 
             {/* Card Footer CTA */}
             <div className="p-4 sm:p-5 w-full bg-white">
               <div className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-primary to-purple-700 group-hover:opacity-95 text-white text-xs font-extrabold shadow-md shadow-primary/20 transition-all">
-                <span>{en ? `Open ${t} Press Releases` : `Buka Siaran Pers ${t}`}</span>
+                <span>{tx.buka(t)}</span>
                 <ChevronRight size={15} className="group-hover:translate-x-1 transition-transform" />
               </div>
             </div>

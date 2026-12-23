@@ -677,6 +677,8 @@ export interface NewsArticle {
   external_link5?: string | null;
   external_link5_label?: string | null;
   author?: string | null;
+  /** Tahun kegiatan (kartu per tahun); kosong = tahun published_at. */
+  year?: string | null;
 }
 
 export interface GalleryItem {
