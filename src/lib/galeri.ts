@@ -2,8 +2,10 @@
  * Galeri IYORA (2026-11-17) — tampilan mengikuti situs IYSA (/galeri/foto).
  *
  * Foto = album per kegiatan dari dua sumber:
- *  1. Dashboard IYSA `GET /api/public/v1/_dokumentasi?lembaga=IYORA` — dokumentasi
- *     edisi yang diunggah panitia (foto + keterangan, folder Drive).
+ *  1. Dashboard IYSA `GET /api/public/v1/_dokumentasi?lembaga=IYORA,IYSA` — dokumentasi
+ *     edisi yang diunggah panitia (foto + keterangan, folder Drive). Sejak 2026-12-23
+ *     juga edisi berlembaga IYSA, tapi hanya seri berjenis olympiad dari `_seri`
+ *     (WSO 2024, OS2MN); ajang invensi IYSA tidak ikut. Pola sama dengan kalender.
  *  2. Album galeri yang dikelola tim di `src/data/dummyNews.ts` (kategori
  *     `gallery` yang punya `photos`).
  * Video = item galeri `dummyNews.ts` yang tautannya YouTube.
@@ -36,10 +38,16 @@ export const kecil = (url: string, w: 320 | 640 | 960 | 1280) =>
 
 async function albumDasbor(): Promise<Album[]> {
   try {
-    const r = await fetch(`${API}/_dokumentasi?lembaga=IYORA`, { next: { revalidate: 900 }, signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return [];
+    const opsi = { next: { revalidate: 900 }, signal: AbortSignal.timeout(10000) };
+    const [r, rs] = await Promise.all([
+      fetch(`${API}/_dokumentasi?lembaga=IYORA,IYSA`, opsi),
+      fetch(`${API}/_seri`, opsi),
+    ]);
+    if (!r.ok || !rs.ok) return [];
     const j = (await r.json()) as { data?: { album?: AlbumDasbor[] } };
-    return (j.data?.album ?? []).map((a) => ({
+    const js = (await rs.json()) as { data?: { seri?: Array<{ akronim: string; jenis: string }> } };
+    const olimpiade = new Set((js.data?.seri ?? []).filter((x) => x.jenis === "olympiad").map((x) => x.akronim.toUpperCase()));
+    return (j.data?.album ?? []).filter((a) => olimpiade.has(a.akronim.toUpperCase())).map((a) => ({
       kunci: a.slug,
       judul: `${a.akronim} ${a.tahun}`,
       subjudul: a.nama.replace(/\s+(19|20)\d{2}$/, ""),

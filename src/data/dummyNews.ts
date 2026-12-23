@@ -111,6 +111,35 @@ We look forward to welcoming you again at the IYSA Olympiads next year, with gre
 
   // ── 2. NEWS / BERITA ──
   {
+    id: "news-wso-2025-dea-malela",
+    slug: "santri-pmi-dea-malela-borong-14-medali-wso-2025",
+    title: "Santri PMI Dea Malela Borong 14 Medali di World Science Olympiad 2025",
+    title_en: "PMI Dea Malela Students Sweep 14 Medals at the World Science Olympiad 2025",
+    category: "news",
+    photo: "/images/berita/wso-2025-dea-malela.jpg",
+    caption: "Santri PMI Dea Malela meraih 14 medali (10 perak, 4 perunggu) di World Science Olympiad (WSO) 2025 di Denpasar, Bali.",
+    caption_en: "PMI Dea Malela students won 14 medals (10 silver, 4 bronze) at the World Science Olympiad (WSO) 2025 in Denpasar, Bali.",
+    content: `Santri Pesantren Modern Internasional (PMI) Dea Malela kembali mencatatkan prestasi gemilang di tingkat internasional. Pada ajang World Science Olympiad (WSO) 2025 yang diselenggarakan secara luring di Hongkong Garden International Restaurant, Denpasar, Bali, para santri berhasil meraih total 14 medali, terdiri dari 10 medali perak dan 4 medali perunggu.
+
+Dalam kategori Biologi tingkat SMA, santri PMI Dea Malela meraih enam medali perak melalui tiga tim: Afina Hanin Najihah bersama Damita Elysia Cetta, Asya Indirabbina Risqa bersama Fatimah Izz Zayani, serta M. Rasha Al Ramsi bersama M. Zidane Datih Azmul F. Pada bidang Matematika tingkat SMA, dua medali perak diraih oleh Alvin Ramadhani dan Muhammad Sajhia Yafin, sedangkan Matematika tingkat SMP menyumbang dua medali perak melalui Nabillah Putri Yusuf bersama Putri Eyra Nursalsabila.
+
+Di bidang Kimia tingkat SMA, tim Nuraisyah Azzahra dan Aozora Aruruqu Kemangdongan meraih dua medali perunggu, disusul tim Matematika tingkat SMP, Dzikra Syaravana dan Aisyah Zulfakar Ramadhani, yang juga menyumbang dua medali perunggu.
+
+WSO 2025 mengangkat tema "Global Scientific Literacy for a Sustainable Future", yang menekankan pentingnya literasi sains sebagai fondasi pembangunan berkelanjutan. Ajang ini menilai kemampuan peserta dalam memahami konsep ilmiah, berpikir kritis, dan menyelesaikan persoalan sains melalui tes tertulis, analisis studi kasus, serta presentasi ilmiah.`,
+    content_en: `Students of Pesantren Modern Internasional (PMI) Dea Malela once again achieved outstanding results at the international level. At the World Science Olympiad (WSO) 2025, held offline at Hongkong Garden International Restaurant, Denpasar, Bali, the students won a total of 14 medals: 10 silver and 4 bronze.
+
+In senior high school Biology, PMI Dea Malela won six silver medals through three teams: Afina Hanin Najihah with Damita Elysia Cetta, Asya Indirabbina Risqa with Fatimah Izz Zayani, and M. Rasha Al Ramsi with M. Zidane Datih Azmul F. In senior high school Mathematics, two silver medals went to Alvin Ramadhani and Muhammad Sajhia Yafin, while junior high school Mathematics added two silver medals through Nabillah Putri Yusuf with Putri Eyra Nursalsabila.
+
+In senior high school Chemistry, Nuraisyah Azzahra and Aozora Aruruqu Kemangdongan won two bronze medals, followed by the junior high school Mathematics team of Dzikra Syaravana and Aisyah Zulfakar Ramadhani, who also won two bronze medals.
+
+WSO 2025 carried the theme "Global Scientific Literacy for a Sustainable Future", highlighting scientific literacy as a foundation for sustainable development. The competition assesses participants' understanding of scientific concepts, critical thinking, and problem solving through written tests, case study analysis, and scientific presentations.`,
+    link: "https://www.deamalela.sch.id/berita/detail/94/santri-pmi-dea-malela-borong-14-medali-di-world-science-olympiad-2025/",
+    linkLabel: "Berita di Website PMI Dea Malela",
+    linkLabel_en: "News on the PMI Dea Malela Website",
+    publishedAt: "2026-12-23",
+    author: "IyoraOlympiade",
+  },
+  {
     id: "news-wso-2024-dea-malela",
     slug: "santri-sma-dea-malela-raih-7-medali-wso-2024-bali",
     title: "Santri SMA Dea Malela Raih Penghargaan dalam Kompetisi Internasional World Science Olympiad di Bali",
